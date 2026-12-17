@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-S28SLBF6SL"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+	
+	  gtag('config', 'G-S28SLBF6SL');
+	</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civilization Simulator — Documentation | Abhas Kumar Sinha</title>
+    
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="extras.css">
+    <link rel="stylesheet" href="showcase.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Documentation for the Microscopic Civilization Simulator — agent roles, resource economy, combat, reproduction, mutation, parameters, and technical architecture.">
+    <meta name="keywords" content="Civilization Simulator Documentation, Multi-Agent Simulation, AI, Emergent Behavior, Evolutionary Dynamics">
+    <link rel="canonical" href="https://abhaskumarsinha.github.io/DOCS.html">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Civilization Simulator — Documentation | Abhas Kumar Sinha">
+    <meta property="og:description" content="Complete documentation for the Microscopic Civilization Simulator: agent behaviors, resource economy, combat, mutation, parameters, and technical architecture.">
+    <meta property="og:url" content="https://abhaskumarsinha.github.io/DOCS.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Abhas Kumar Sinha">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Civilization Simulator — Documentation | Abhas Kumar Sinha">
+    <meta name="twitter:description" content="Complete documentation for the Microscopic Civilization Simulator: agent behaviors, resource economy, combat, mutation, parameters, and technical architecture.">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--sim-bg:#080820;--sim-panel:rgba(255,255,255,0.03);--sim-border:rgba(0,246,255,0.15);--sim-cyan:#00f6ff;--sim-magenta:#ff0066;--sim-amber:#ffaa00;--sim-blue:#4488ff;--sim-purple:#8844ff;--sim-red:#ff2244;--sim-green:#00ff88;--sim-text:#c8d8e8;--sim-dim:#8899bb}
+        .docs-body{font-family:'Space Grotesk',sans-serif;color:var(--sim-text);overflow-x:hidden;position:relative;z-index:1}
+        ::-webkit-scrollbar{width:4px}
+        ::-webkit-scrollbar-track{background:var(--sim-bg)}
+        ::-webkit-scrollbar-thumb{background:var(--sim-cyan);border-radius:2px}
+        .container{max-width:960px;margin:0 auto;padding:24px 24px 60px}
+        h2{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--sim-cyan);margin:32px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--sim-border);letter-spacing:2px;text-shadow:0 0 10px rgba(0,246,255,.15)}
+        h3{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:600;color:var(--sim-amber);margin:22px 0 10px;letter-spacing:1px}
+        h4{font-size:13px;font-weight:600;color:var(--sim-magenta);margin:14px 0 6px;text-transform:uppercase;letter-spacing:1px;font-family:'Space Grotesk',sans-serif}
+        p{font-size:14px;font-weight:400;line-height:1.8;color:var(--sim-text);margin-bottom:12px}
+        code{font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(0,246,255,.08);padding:1px 6px;border-radius:3px;color:var(--sim-cyan)}
+        ul,ol{font-size:14px;line-height:1.9;padding-left:20px;margin-bottom:12px}
+        li{margin-bottom:3px}
+        table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 18px;border-radius:8px;overflow:hidden}
+        th{background:rgba(0,246,255,.08);color:var(--sim-cyan);font-family:'Orbitron',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:8px 10px;border:1px solid var(--sim-border);text-align:left}
+        td{padding:6px 10px;border:1px solid var(--sim-border);color:var(--sim-text)}
+        tr:nth-child(even){background:rgba(255,255,255,.015)}
+        .tag{display:inline-block;font-size:10px;font-family:'Orbitron',sans-serif;padding:2px 8px;border-radius:3px;letter-spacing:1px;margin-right:4px}
+        .tag.cyan{background:rgba(0,246,255,.15);color:var(--sim-cyan);border:1px solid rgba(0,246,255,.3)}
+        .tag.magenta{background:rgba(255,0,102,.15);color:var(--sim-magenta);border:1px solid rgba(255,0,102,.3)}
+        .tag.amber{background:rgba(255,170,0,.15);color:var(--sim-amber);border:1px solid rgba(255,170,0,.3)}
+        .tag.green{background:rgba(0,255,136,.15);color:var(--sim-green);border:1px solid rgba(0,255,136,.3)}
+        .tag.blue{background:rgba(68,136,255,.15);color:var(--sim-blue);border:1px solid rgba(68,136,255,.3)}
+        .tag.purple{background:rgba(136,68,255,.15);color:var(--sim-purple);border:1px solid rgba(136,68,255,.3)}
+        .tag.red{background:rgba(255,34,68,.15);color:var(--sim-red);border:1px solid rgba(255,34,68,.3)}
+        .box{background:rgba(0,246,255,.03);border-left:2px solid var(--sim-cyan);border-radius:0 6px 6px 0;padding:10px 14px;margin:10px 0 14px;font-size:13px;font-weight:400;line-height:1.7}
+        .box.amber{border-left-color:var(--sim-amber)}
+        .box.magenta{border-left-color:var(--sim-magenta)}
+        .box.green{border-left-color:var(--sim-green)}
+        .box.blue{border-left-color:var(--sim-blue)}
+        .callout{background:rgba(0,246,255,.05);border:1px solid var(--sim-border);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:13px;font-weight:400;line-height:1.7}
+        .callout .title{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:600;color:var(--sim-cyan);letter-spacing:1px;margin-bottom:6px}
+        .back-link{display:inline-block;margin-top:36px;font-size:13px;font-weight:600;color:var(--sim-dim);text-decoration:none;letter-spacing:1px;font-family:'Orbitron',sans-serif;transition:color .2s}
+        .back-link:hover{color:var(--sim-cyan)}
+        #toc{border:1px solid var(--sim-border);background:rgba(0,246,255,.02);padding:16px 20px;margin:18px 0 28px;border-radius:8px}
+        #toc .title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:600;color:var(--sim-amber);letter-spacing:2px;margin-bottom:10px}
+        #toc a{display:block;font-size:13px;font-weight:500;color:var(--sim-dim);text-decoration:none;padding:3px 0;letter-spacing:.5px;transition:color .2s}
+        #toc a:hover{color:var(--sim-cyan)}
+        #toc a::before{content:'\u27D0 ';color:var(--sim-cyan);opacity:.4}
+        .section-link{color:var(--sim-cyan);text-decoration:none}
+        .section-link:hover{text-decoration:underline}
+        pre{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:400;color:var(--sim-cyan);line-height:1.6}
+        .callout pre{color:var(--sim-cyan)}
+        body *{cursor:auto!important}body a,body button,body input,body select{cursor:pointer!important}
+        .page-hero{opacity:1!important;transform:none!important}
+        @media(max-width:768px){.container{padding:16px 14px 40px}}
+    </style>
+</head>
+<body>
+
+    <!-- Google Tag Manager (noscript) -->
+	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJWW6PRG"
+	height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+	<!-- End Google Tag Manager (noscript) -->
+
+    
+    <div class="particles-background"></div>
+    <div class="background-overlay"></div>
+    
+    <header class="nav-header">
+        <nav>
+            <div class="logo">AS</div>
+            <ul>
+                <li><a href="./index.html">Home</a></li>
+                <li><a href="./about.html">About</a></li>
+                <li><a href="./projects.html">Projects</a></li>
+                <li><a href="./blogs.html">Blog</a></li>
+                <li><a href="./contact.html">Contact</a></li>
+				<li><a href="./pokemon.html">More Pokémons</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <div class="glitch-container">
+                <h1 class="glitch" data-text="Simulation Documentation">Simulation Documentation</h1>
+            </div>
+            <p class="page-subtitle">Complete reference for the Microscopic Civilization Simulator — mechanics, parameters, events, and technical architecture</p>
+        </section>
+
+        <div class="docs-body">
+        <div class="container">
+
+        <h2>TABLE OF CONTENTS</h2>
+        <div id="toc">
+          <div class="title">SECTIONS</div>
+          <a href="#overview">Overview</a>
+          <a href="#agents">Agent System — Roles &amp; Behaviors</a>
+          <a href="#resources">Resources &amp; Food Economy</a>
+          <a href="#structures">Structures</a>
+          <a href="#combat">Combat &amp; Warfare</a>
+          <a href="#reproduction">Reproduction &amp; Mutation</a>
+          <a href="#energy">Energy &amp; Starvation</a>
+          <a href="#territory">Territory &amp; Civilization Dynamics</a>
+          <a href="#collapse">Civilization Collapse</a>
+          <a href="#parameters">Simulation Parameters</a>
+          <a href="#events">Quick Action Events</a>
+          <a href="#charts">Charts &amp; Statistics</a>
+          <a href="#controls">Controls &amp; Shortcuts</a>
+          <a href="#visual">Visual Effects Reference</a>
+          <a href="#technical">Technical Architecture</a>
+        </div>
+
+        <h2 id="overview">1. OVERVIEW</h2>
+        <p>
+          <strong>Microscopic Civilization Simulator v3.7</strong> is a real-time, multi-agent simulation
+          that models the birth, growth, conflict, and collapse of tiny civilizations in a closed world.
+          Each agent has a role, a set of stats, and behaviors that drive competition for resources,
+          territorial expansion, warfare, and reproduction.
+        </p>
+
+        <div class="callout">
+          <div class="title">CORE LOOP</div>
+          <p style="margin:0">
+            Agents consume energy over time &#8594; gather food to replenish &#8594; reproduce when energy is high &#8594;
+            warriors hunt enemies &#8594; builders construct structures &#8594; explorers migrate &#8594;
+            leaders boost allies &#8594; civilizations grow, compete, and potentially collapse.
+          </p>
+        </div>
+
+        <p>
+          The world is a toroidal (wrapping) 2D plane. Resources grow back over time. Agents die of
+          starvation, old age, or combat. When all members of a civilization die, it is declared
+          <strong>extinct</strong>. If ALL civilizations go extinct, the simulation auto-restarts.
+        </p>
+
+        <h2 id="agents">2. AGENT SYSTEM — ROLES &amp; BEHAVIORS</h2>
+        <p>
+          Each agent belongs to a civilization and has one of five roles. Roles are assigned randomly
+          at birth (with a 15% chance of a random role instead of inheriting the parent's role).
+        </p>
+
+        <table>
+          <tr><th>Role</th><th>Shape</th><th>Primary Behavior</th><th>Bonuses</th></tr>
+          <tr>
+            <td><span class="tag cyan">GATHERER</span></td>
+            <td>Circle + data ring</td>
+            <td>Finds nearest food within sense radius, moves toward it, collects energy. Default wander when no food nearby.</td>
+            <td>None</td>
+          </tr>
+          <tr>
+            <td><span class="tag magenta">WARRIOR</span></td>
+            <td>Arrow/triangle with bright tip</td>
+            <td>Scans for enemies of other civilizations within sense radius. Moves to engage. On contact, deals damage based on relative strength. Kills award +10 energy.</td>
+            <td>+10 base strength, triggers combat particles</td>
+          </tr>
+          <tr>
+            <td><span class="tag blue">BUILDER</span></td>
+            <td>Rotating hexagon</td>
+            <td>Builds structures when energy > 50 and no nearby allied structure exists. Also gathers food when energy drops below 40.</td>
+            <td>Generates sparkle particles on build</td>
+          </tr>
+          <tr>
+            <td><span class="tag purple">EXPLORER</span></td>
+            <td>Diamond with sparkle</td>
+            <td>Random wandering with higher speed. Resets home position continuously (migrates). Gathers food when energy low.</td>
+            <td>+0.5 speed bonus</td>
+          </tr>
+          <tr>
+            <td><span class="tag amber">LEADER</span></td>
+            <td>Large glowing orb + 5 satellite dots</td>
+            <td>Stays near home position. Boosts nearby allied agents (+0.01 energy, +0.005 health per tick within 40 units). Generates +0.01 energy/tick passively.</td>
+            <td>+5 intelligence, area buff aura, passive energy regen</td>
+          </tr>
+        </table>
+
+        <h3>Agent Stats</h3>
+        <table>
+          <tr><th>Stat</th><th>Range</th><th>Description</th></tr>
+          <tr><td>Health</td><td>0&#8211;100</td><td>Depleted by combat and starvation (below 10 energy causes 0.05 health loss/tick). Death at 0.</td></tr>
+          <tr><td>Energy</td><td>0&#8211;100</td><td>Depleted by 0.02 + (role &#215; 0.005) per tick. Replenished by eating food (foodEnergy amount per gather). Death at 0.</td></tr>
+          <tr><td>Age</td><td>0&#8211;maxAge</td><td>Increments each tick. maxAge is randomly assigned (300&#8211;800 ticks). Death at maxAge.</td></tr>
+          <tr><td>Strength</td><td>1&#8211;25</td><td>Base 5&#8211;15. Warriors get +10. Affects combat damage calculation.</td></tr>
+          <tr><td>Speed</td><td>0.3&#8211;3</td><td>Base 0.8&#8211;1.5. Explorers get +0.5. Affects movement velocity multiplier.</td></tr>
+          <tr><td>Intelligence</td><td>1&#8211;20</td><td>Base 3&#8211;10. Leaders get +5. (Reserved for future behavior complexity.)</td></tr>
+          <tr><td>Generation</td><td>1+</td><td>Incremented from parent. Displayed in the header as "GEN X".</td></tr>
+        </table>
+
+        <h3>Movement</h3>
+        <p>
+          Agents accumulate velocity from their behavior steering forces. Velocity is damped by 2% per
+          tick (multiplied by 0.98) when above 0.1 speed, and clamped to a role-specific maximum
+          (3 + role &#215; 0.3). The world wraps toroidally — agents exiting one edge reappear on the opposite side.
+        </p>
+
+        <h3>Trail Rendering</h3>
+        <p>
+          Each agent stores its last 8 positions. Trails are drawn as fading dots behind the agent,
+          creating a motion-trail effect. Trail opacity ranges from 0% (oldest) to 30% (newest),
+          with dot size growing from 1.0 to 1.6.
+        </p>
+
+        <h2 id="resources">3. RESOURCES &amp; FOOD ECONOMY</h2>
+        <p>
+          Resources (food) are the primary energy source for all agents. They are distributed randomly
+          across the world at simulation start and regrow over time.
+        </p>
+
+        <table>
+          <tr><th>Property</th><th>Default</th><th>Description</th></tr>
+          <tr><td>Initial count</td><td><code>maxFood</code> (default 60)</td><td>Scattered randomly on init.</td></tr>
+          <tr><td>Max amount per node</td><td>10&#8211;30 (random)</td><td>Each resource patch has a random initial amount.</td></tr>
+          <tr><td>Regrowth rate</td><td><code>foodGrowth &#215; maxAmount</code></td><td>Each tick, every resource node regrows toward its max.</td></tr>
+          <tr><td>Energy per gather</td><td><code>foodEnergy</code> (default 25)</td><td>How much energy an agent gains per consumption.</td></tr>
+          <tr><td>Refill threshold</td><td>70% of maxFood</td><td>When active resources drop below this, new nodes spawn.</td></tr>
+          <tr><td>Max total nodes</td><td><code>maxFood &#215; 1.5</code></td><td>Hard cap on total resource nodes in the world.</td></tr>
+        </table>
+
+        <div class="box">
+          <strong>Economy cycle:</strong> Food spawns &#8594; Gatherers collect it &#8594; Energy converts to
+          reproduction &#8594; Population grows &#8594; More mouths consume more food &#8594;
+          Food depletes &#8594; Starvation sets in &#8594; Population crashes &#8594; Food recovers &#8594; Cycle repeats.
+          This produces natural boom-bust population cycles.
+        </div>
+
+        <h2 id="structures">4. STRUCTURES</h2>
+        <p>
+          Structures are built by <span class="tag blue">BUILDER</span> agents and provide territorial
+          markers and visual indications of civilization development.
+        </p>
+
+        <table>
+          <tr><th>Property</th><th>Value</th></tr>
+          <tr><td>Max structures</td><td>100 total across all civilizations</td></tr>
+          <tr><td>Build condition</td><td>Builder energy > 50, no allied structure within 30 units</td></tr>
+          <tr><td>Build cost</td><td>30 energy</td></tr>
+          <tr><td>Auto-build chance</td><td>0.5% per tick when civ has &#60; 5 structures and > 5 agents</td></tr>
+          <tr><td>Level up</td><td>Structures can level up (visual only, shown with &#9889;)</td></tr>
+        </table>
+
+        <h3>Visual Rendering</h3>
+        <p>
+          Structures are rendered as holographic brackets with:
+        </p>
+        <ul>
+          <li>Outer glow in the civilization's color</li>
+          <li>Inner semi-transparent fill</li>
+          <li>White energy cross (horizontal + vertical lines)</li>
+          <li>Corner brackets (top-left, top-right, bottom-left, bottom-right)</li>
+          <li>Subtle pulse animation driven by <code>sin(time &#215; 0.04 + position)</code></li>
+        </ul>
+
+        <h2 id="combat">5. COMBAT &amp; WARFARE</h2>
+        <p>
+          Combat is initiated by <span class="tag magenta">WARRIOR</span> agents when they detect an
+          enemy agent (different civilization) within their sense radius.
+        </p>
+
+        <table>
+          <tr><th>Mechanic</th><th>Detail</th></tr>
+          <tr><td>Engagement range</td><td>20 units (melee range)</td></tr>
+          <tr><td>Damage formula</td><td><code>combatDamage &#215; (attacker.strength / (attacker.strength + defender.strength + 1))</code></td></tr>
+          <tr><td>Energy damage</td><td>30% of health damage also deducted from energy</td></tr>
+          <tr><td>Cooldown</td><td><code>combatCooldown</code> ticks between attacks (default 30)</td></tr>
+          <tr><td>Kill reward</td><td>+10 energy to the attacker</td></tr>
+          <tr><td>Visual effects</td><td>15-particle burst in attacker's civ color on kill. Screen border flash.</td></tr>
+        </table>
+
+        <div class="box amber">
+          <strong>Note:</strong> Combat damage is proportional to the ratio of attacker to defender strength.
+          A warrior with higher strength deals more damage, while a weaker warrior deals less. This means
+          strength mutations can shift the balance of power between civilizations over generations.
+        </div>
+
+        <h2 id="reproduction">6. REPRODUCTION &amp; MUTATION</h2>
+        <p>
+          Agents reproduce asexually when they meet certain conditions. Reproduction is the primary
+          driver of population growth and evolutionary adaptation.
+        </p>
+
+        <h3>Breeding Conditions</h3>
+        <ul>
+          <li>Energy must exceed <code>reproThreshold</code> (default 80)</li>
+          <li>Age must be greater than 50 ticks</li>
+          <li>Total population must be below <code>maxPop</code> (default 400)</li>
+          <li>2% chance per eligible agent per tick</li>
+        </ul>
+
+        <h3>Offspring Properties</h3>
+        <ul>
+          <li>Spawns near parent (&#177;20 units)</li>
+          <li>Starts with 40 energy</li>
+          <li>85% chance to inherit parent's role, 15% chance of random role</li>
+          <li>Generation = parent.generation + 1</li>
+          <li>Parent loses <code>reproCost</code> energy (default 40)</li>
+        </ul>
+
+        <h3>Mutation</h3>
+        <p>
+          When a mutation occurs (<code>mutationRate</code> chance, default 5%), the offspring's
+          stats are randomly adjusted:
+        </p>
+        <ul>
+          <li>Strength: &#177;3 (clamped to 1&#8211;25)</li>
+          <li>Speed: &#177;0.3 (clamped to 0.3&#8211;3)</li>
+          <li>Intelligence: &#177;2 (clamped to 1&#8211;20)</li>
+        </ul>
+
+        <div class="box green">
+          <strong>Evolutionary dynamic:</strong> Over many generations, mutations accumulate. Civilizations
+          that develop higher strength warriors or faster gatherers gain competitive advantages.
+          The mutation rate slider lets you speed up or slow down this evolutionary arms race.
+        </div>
+
+        <h2 id="energy">7. ENERGY &amp; STARVATION</h2>
+        <p>
+          Energy is the universal resource currency for agents. Every action either costs or produces energy.
+        </p>
+
+        <table>
+          <tr><th>Action</th><th>Energy Change</th></tr>
+          <tr><td>Base drain per tick</td><td>&#8722;0.02 &#8722; (role &#215; 0.005)</td></tr>
+          <tr><td>Eating food</td><td>+<code>foodEnergy</code> (default 25)</td></tr>
+          <tr><td>Reproduction cost</td><td>&#8722;<code>reproCost</code> (default 40)</td></tr>
+          <tr><td>Building a structure</td><td>&#8722;30</td></tr>
+          <tr><td>Killing an enemy</td><td>+10</td></tr>
+          <tr><td>Leader aura boost</td><td>+0.01/tick (passive generation)</td></tr>
+          <tr><td>Starvation damage</td><td>&#8722;0.05 health/tick when energy &#60; 10</td></tr>
+          <tr><td>Death by starvation</td><td>Energy reaches 0</td></tr>
+        </table>
+
+        <p>
+          The energy system creates a natural constraint on population: more agents means more total
+          energy drain, which requires more food gathering. When food is scarce, energy drops,
+          reproduction halts, and starvation sets in — creating a self-regulating population cycle.
+        </p>
+
+        <h2 id="territory">8. TERRITORY &amp; CIVILIZATION DYNAMICS</h2>
+        <p>
+          Each civilization has an implicit territory calculated from the centroid of its living agents.
+          Territory is visualized as a colored radial gradient on the simulation canvas.
+        </p>
+
+        <h3>Territory Calculation</h3>
+        <ul>
+          <li>Centroid = average position of all living agents in the civilization</li>
+          <li>Spread = distance from centroid to farthest agent + 40 unit buffer</li>
+          <li>Recalculated every 2 simulation frames for performance</li>
+        </ul>
+
+        <h3>Civilization Status Indicators</h3>
+        <p>Each civilization card shows a colored status dot:</p>
+        <table>
+          <tr><th>Status</th><th>Condition</th><th>Dot Color</th></tr>
+          <tr><td>Thriving</td><td>Population > 40% of fair share (maxPop/civCount)</td><td><span style="color:var(--sim-green)">&#9679; Green</span></td></tr>
+          <tr><td>Stable</td><td>Population 15&#8211;40% of fair share</td><td><span style="color:var(--sim-blue)">&#9679; Blue</span></td></tr>
+          <tr><td>Declining</td><td>Population 5&#8211;15% of fair share</td><td><span style="color:var(--sim-amber)">&#9679; Amber</span></td></tr>
+          <tr><td>Collapsing</td><td>Population &#60; 5% of fair share</td><td><span style="color:var(--sim-red)">&#9679; Red</span></td></tr>
+          <tr><td>Extinct</td><td>Population = 0</td><td><span style="color:var(--sim-dim)">&#9679; Dim</span></td></tr>
+        </table>
+
+        <h3>Connection Network</h3>
+        <p>
+          Agents of the same civilization within 45 units of each other are connected by thin colored
+          lines (up to 150 connections, recalculated every 3 frames). This creates a visible
+          "neural network" effect showing the social structure of each civilization.
+        </p>
+
+        <h2 id="collapse">9. CIVILIZATION COLLAPSE</h2>
+        <p>
+          A civilization is declared <strong>collapsed</strong> when all its agents die. This
+          triggers a notification in the event log with a &#128128; icon.
+        </p>
+
+        <h3>Causes of Collapse</h3>
+        <ul>
+          <li><strong>Extinction event:</strong> All agents die from combat, starvation, or old age</li>
+          <li><strong>Resource depletion:</strong> Food runs out faster than gatherers can collect</li>
+          <li><strong>Military defeat:</strong> Enemy warriors wipe out the entire population</li>
+          <li><strong>Plague event:</strong> (Triggered manually) Kills 30% of all agents</li>
+          <li><strong>Panic event:</strong> (Triggered manually) Damages 60% of agents</li>
+        </ul>
+
+        <h3>Auto-Restart</h3>
+        <p>
+          When ALL civilizations have gone extinct and at least 100 ticks have passed, the simulation
+          automatically restarts with a new world. The event log records this as:
+          <code>&#128260; All civilizations extinct. Restarting simulation...</code>
+        </p>
+
+        <h2 id="parameters">10. SIMULATION PARAMETERS</h2>
+        <p>
+          All parameters are adjustable in real-time via the left panel sliders. Changes take effect
+          immediately — no restart required (except for <code>civCount</code> and <code>worldSize</code>
+          which apply on next reset).
+        </p>
+
+        <table>
+          <tr><th>Parameter</th><th>Default</th><th>Range</th><th>Category</th><th>Description</th></tr>
+          <tr>
+            <td><code>worldSize</code></td><td>800</td><td>400&#8211;1200</td><td><span class="tag cyan">World</span></td>
+            <td>Width and height of the square simulation world in arbitrary units. Affects agent density and travel times.</td>
+          </tr>
+          <tr>
+            <td><code>initialPop</code></td><td>10</td><td>3&#8211;80</td><td><span class="tag cyan">World</span></td>
+            <td>Number of agents each civilization starts with. Total initial pop = this &#215; civCount.</td>
+          </tr>
+          <tr>
+            <td><code>civCount</code></td><td>3</td><td>1&#8211;6</td><td><span class="tag cyan">World</span></td>
+            <td>Number of competing civilizations. Each gets a unique color and spawns in a random location.</td>
+          </tr>
+          <tr>
+            <td><code>foodGrowth</code></td><td>0.03</td><td>0.005&#8211;0.15</td><td><span class="tag green">Resources</span></td>
+            <td>Fraction of max amount regrown per tick on each resource node. Higher = faster food recovery.</td>
+          </tr>
+          <tr>
+            <td><code>maxFood</code></td><td>60</td><td>20&#8211;600</td><td><span class="tag green">Resources</span></td>
+            <td>Initial number of resource nodes. Also affects refill threshold (70% of this value).</td>
+          </tr>
+          <tr>
+            <td><code>foodEnergy</code></td><td>25</td><td>5&#8211;60</td><td><span class="tag green">Resources</span></td>
+            <td>Energy gained per food consumption action. Higher = each food tile is more valuable.</td>
+          </tr>
+          <tr>
+            <td><code>mutationRate</code></td><td>0.05</td><td>0&#8211;0.25</td><td><span class="tag purple">Evolution</span></td>
+            <td>Probability per birth that offspring stats will mutate. 0 = no evolution, 0.25 = rapid adaptation.</td>
+          </tr>
+          <tr>
+            <td><code>combatDamage</code></td><td>12</td><td>2&#8211;30</td><td><span class="tag magenta">Combat</span></td>
+            <td>Base damage dealt in combat, scaled by the strength ratio between attacker and defender.</td>
+          </tr>
+          <tr>
+            <td><code>combatCooldown</code></td><td>30</td><td>5&#8211;80</td><td><span class="tag magenta">Combat</span></td>
+            <td>Ticks between consecutive attacks by the same warrior. Lower = faster killing.</td>
+          </tr>
+          <tr>
+            <td><code>buildSpeed</code></td><td>0.02</td><td>0.005&#8211;0.08</td><td><span class="tag blue">Building</span></td>
+            <td>Controls how quickly builders construct structures (affects energy consumption rate).</td>
+          </tr>
+          <tr>
+            <td><code>migrationRate</code></td><td>0.01</td><td>0&#8211;0.05</td><td><span class="tag amber">Behavior</span></td>
+            <td>How likely agents are to wander from their home position. Higher = more exploration.</td>
+          </tr>
+          <tr>
+            <td><code>senseRadius</code></td><td>150</td><td>50&#8211;400</td><td><span class="tag amber">Behavior</span></td>
+            <td>Maximum distance agents can detect food, enemies, and allies. Higher = more aware.</td>
+          </tr>
+          <tr>
+            <td><code>reproThreshold</code></td><td>80</td><td>30&#8211;95</td><td><span class="tag cyan">Population</span></td>
+            <td>Minimum energy required for an agent to be eligible for reproduction. Higher = slower breeding.</td>
+          </tr>
+          <tr>
+            <td><code>reproCost</code></td><td>40</td><td>10&#8211;60</td><td><span class="tag cyan">Population</span></td>
+            <td>Energy deducted from parent after successful reproduction. Higher = larger energy investment.</td>
+          </tr>
+          <tr>
+            <td><code>maxPop</code></td><td>400</td><td>100&#8211;1000</td><td><span class="tag cyan">Population</span></td>
+            <td>Hard cap on total agents in the world. Reproduction stops when this is reached.</td>
+          </tr>
+        </table>
+
+        <h2 id="events">11. QUICK ACTION EVENTS</h2>
+        <p>
+          The right panel provides five event buttons that inject dramatic moments into the simulation.
+        </p>
+
+        <table>
+          <tr><th>Event</th><th>Button</th><th>Effect</th><th>Visual Feedback</th></tr>
+          <tr>
+            <td>&#128680; Panic</td><td><span style="color:var(--sim-magenta)">PANIC</span></td>
+            <td>60% of all agents lose 30 health and 20 energy.</td>
+            <td>Mass health reduction, potential cascading deaths</td>
+          </tr>
+          <tr>
+            <td>&#127783;&#65039; Rain Food</td><td><span style="color:var(--sim-green)">RAIN FOOD</span></td>
+            <td>50 new resource nodes spawn with 20&#8211;50 amount each.</td>
+            <td>Green glow intensifies across the world</td>
+          </tr>
+          <tr>
+            <td>&#9760;&#65039; Plague</td><td><span style="color:var(--sim-red)">PLAGUE</span></td>
+            <td>30% of all agents instantly lose 50 health (may die).</td>
+            <td>Widespread death event, population crash</td>
+          </tr>
+          <tr>
+            <td>&#10024; Golden Age</td><td><span style="color:var(--sim-amber)">GOLDEN AGE</span></td>
+            <td>All agents gain +30 energy and +20 health (capped at 100).</td>
+            <td>Universal boost, reproduction wave likely</td>
+          </tr>
+          <tr>
+            <td>&#128126; Invasion</td><td><span style="color:var(--sim-purple)">INVASION</span></td>
+            <td>20 enhanced agents (strength+5, speed+0.3) spawn as a new civilization. Increases civCount.</td>
+            <td>New color appears, territory competition intensifies</td>
+          </tr>
+        </table>
+
+        <div class="box magenta">
+          <strong>Design note:</strong> These events are intentionally unbalanced. A well-timed Golden Age
+          can rescue a collapsing civilization, while Panic followed by Plague can trigger mass extinction.
+          Invasion adds a wildcard civilization mid-simulation.
+        </div>
+
+        <h2 id="charts">12. CHARTS &amp; STATISTICS</h2>
+        <p>
+          Three real-time charts track the simulation's state over the last 150 data points
+          (sampled every 10 simulation ticks).
+        </p>
+
+        <table>
+          <tr><th>Chart</th><th>Color(s)</th><th>Data</th></tr>
+          <tr>
+            <td>&#128200; Population History</td>
+            <td>One line per civilization</td>
+            <td>Number of living agents per civilization over time. Shows population dynamics — booms, busts, and extinctions.</td>
+          </tr>
+          <tr>
+            <td>&#128202; Resource Trend</td>
+            <td>Green single line</td>
+            <td>Total number of resource nodes with remaining food. Declining trend signals resource scarcity.</td>
+          </tr>
+          <tr>
+            <td>&#127919; Civilization Power</td>
+            <td>One line per civilization</td>
+            <td><code>population &#215; average strength</code> per civ. A combined metric of military and demographic power.</td>
+          </tr>
+        </table>
+
+        <h3>World Statistics Panel (Left)</h3>
+        <table>
+          <tr><th>Stat</th><th>Description</th></tr>
+          <tr><td>Total Population</td><td>Sum of all living agents across all civilizations</td></tr>
+          <tr><td>Civilizations</td><td>Number of active civilizations (may increase via Invasion event)</td></tr>
+          <tr><td>Total Resources</td><td>Number of resource nodes with amount > 0</td></tr>
+          <tr><td>Structures</td><td>Total structures built by all civilizations</td></tr>
+          <tr><td>Birth Rate</td><td>Cumulative births since simulation start</td></tr>
+          <tr><td>Death Rate</td><td>Cumulative deaths since simulation start</td></tr>
+          <tr><td>Avg Health</td><td>Average health across all living agents</td></tr>
+          <tr><td>Wars Active</td><td>Count of combat kills (individual battles won)</td></tr>
+        </table>
+
+        <h3>Role Distribution</h3>
+        <p>
+          The five counters below the stats show the current count of each role type across all
+          civilizations, color-coded by role.
+        </p>
+
+        <h3>Civilization Cards (Right)</h3>
+        <p>
+          Each civilization gets a card showing:
+        </p>
+        <ul>
+          <li>Name and status dot (thriving / stable / declining / collapsing)</li>
+          <li>Population, total strength, average health, average energy</li>
+          <li>Structure count, dominance percentage (% of total world population)</li>
+          <li>Population bar (width relative to fair share of maxPop)</li>
+        </ul>
+
+        <h2 id="controls">13. CONTROLS &amp; SHORTCUTS</h2>
+
+        <table>
+          <tr><th>Control</th><th>Action</th></tr>
+          <tr><td><code>Spacebar</code></td><td>Toggle Pause / Resume</td></tr>
+          <tr><td><code>R</code></td><td>Reset simulation with current parameters</td></tr>
+          <tr><td><code>Speed slider</code></td><td>0x (paused) to 5x simulation speed</td></tr>
+          <tr><td><code>Pause button</code></td><td>&#9208; Pause / &#9654; Play</td></tr>
+          <tr><td><code>Reset button</code></td><td>&#10227; Reset — creates a new world with current slider values</td></tr>
+          <tr><td><code>Mouse hover</code></td><td>Hover over any agent on the canvas to see a tooltip with: civilization, role, HP, energy, strength, generation</td></tr>
+        </table>
+
+        <h3>Parameter Sliders</h3>
+        <p>
+          All 15 parameters in the left panel are controllable via sliders. The current value is
+          displayed to the right of each label. Changes take effect immediately — the simulation
+          world uses the latest values each tick.
+        </p>
+
+        <h2 id="visual">14. VISUAL EFFECTS REFERENCE</h2>
+
+        <table>
+          <tr><th>Effect</th><th>Description</th><th>Performance</th></tr>
+          <tr><td>Hex grid</td><td>Cached hexagonal overlay with subtle cyan lines</td><td>Pre-rendered — zero per-frame cost</td></tr>
+          <tr><td>Starfield</td><td>120 twinkling stars in the background</td><td>Simple math, 120 iterations per frame</td></tr>
+          <tr><td>Territory gradients</td><td>Radial gradients centered on each civ's centroid</td><td>Recalculated every 2 frames</td></tr>
+          <tr><td>Resource pulse rings</td><td>Expanding/contracting ring around each food node</td><td>Per resource — lightweight arc + gradient</td></tr>
+          <tr><td>Holographic structures</td><td>Brackets, cross, pulse glow on buildings</td><td>Per structure — lightweight</td></tr>
+          <tr><td>Connection network</td><td>Thin lines between nearby same-civ agents</td><td>Max 150 connections, recalculated every 3 frames</td></tr>
+          <tr><td>Agent shapes</td><td>Role-specific vector shapes with glow</td><td>Per agent — simple vector paths</td></tr>
+          <tr><td>Combat particles</td><td>15 sparks burst on kill</td><td>Pooled — max ~500 particles</td></tr>
+          <tr><td>Building sparkles</td><td>20 upward particles on structure build</td><td>Pooled</td></tr>
+          <tr><td>Ambient particles</td><td>1 slow drifting particle every 15 frames</td><td>Minimal</td></tr>
+          <tr><td>Scanning line</td><td>Horizontal gradient line sweeping down the world</td><td>Single line draw</td></tr>
+          <tr><td>Radar sweep</td><td>Angular wedge sweeping from world center</td><td>Single arc + line draw</td></tr>
+          <tr><td>Border flash</td><td>Red pulse on combat events</td><td>Single rect draw, decay multiplier</td></tr>
+          <tr><td>Minimap</td><td>75&#215;75px corner overview of all agents and resources</td><td>Drawn in pixel coords after scale restore</td></tr>
+          <tr><td>Health bars</td><td>Small bar above agents with health &#60; 60</td><td>Per damaged agent — minimal</td></tr>
+          <tr><td>Agent trails</td><td>8-position motion trail behind each agent</td><td>Per agent — 8 small arcs</td></tr>
+        </table>
+
+        <h2 id="technical">15. TECHNICAL ARCHITECTURE</h2>
+
+        <h3>File Structure</h3>
+        <p>
+          The simulation engine is a single <code>civilization.html</code> file (~58 KB). No external
+          dependencies except Google Fonts imports (Space Grotesk, Orbitron, JetBrains Mono) and the site stylesheets.
+        </p>
+
+        <h3>Class Hierarchy</h3>
+        <table>
+          <tr><th>Class</th><th>Responsibility</th></tr>
+          <tr><td><code>Agent</code></td><td>Position, stats, role-specific behavior (behaveGatherer, behaveWarrior, etc.), movement, trail recording, death check</td></tr>
+          <tr><td><code>Resource</code></td><td>Position, amount, maxAmount</td></tr>
+          <tr><td><code>Structure</code></td><td>Position, civilization owner, health, level</td></tr>
+          <tr><td><code>World</code></td><td>Owns all agents, resources, structures. Runs the update loop: agent updates, reproduction, resource regrowth, structure auto-build, collapse detection, history recording.</td></tr>
+          <tr><td><code>ParticleSystem</code></td><td>Pooled particle management (emit, update, draw). Reuses dead particle objects.</td></tr>
+          <tr><td><code>HexGrid</code></td><td>Pre-renders a hexagonal grid to an offscreen canvas for fast blitting.</td></tr>
+          <tr><td><code>Renderer</code></td><td>Canvas rendering: stars, hex grid, territory, resources, structures, connections, agents, particles, scanning line, radar sweep, border, minimap. Manages a <code>ParticleSystem</code>.</td></tr>
+          <tr><td><code>Chart</code></td><td>Real-time line chart engine. Supports single-line and multi-line (one per civilization) modes. Canvas-based, no libraries.</td></tr>
+          <tr><td><code>Simulation</code></td><td>Top-level controller. Creates world, renderer, charts. Runs the main loop (<code>requestAnimationFrame</code>). Handles pause, reset, events, controls binding, dashboard updates.</td></tr>
+        </table>
+
+        <h3>Simulation Loop</h3>
+        <div class="box">
+          <pre>
+1. Calculate delta time
+2. Run simulation ticks (speed &#215; updates per frame)
+   a. World.update():
+      - Agent.update() for each agent (role behavior, movement, aging)
+      - Remove dead agents
+      - Reproduction (check eligibility, spawn offspring, apply mutations)
+      - Resource regrowth + node spawning
+      - Auto-build structures
+      - Collapse detection
+      - History snapshot (every 10 ticks)
+   b. Record snapshot
+3. Renderer.render():
+   - Clear canvas
+   - Draw stars, hex grid, territory, resources, structures, connections, agents
+   - Update and draw particles
+   - Draw scanning line, radar sweep, border, minimap
+4. Update dashboard (every 2 frames):
+   - Update stat text values
+   - Redraw charts
+   - Update civilization cards
+   - Append new event log entries
+          </pre>
+        </div>
+
+        <h3>Performance Budget</h3>
+        <p>
+          The simulation targets 60 FPS on modern hardware. Key optimizations:
+        </p>
+        <ul>
+          <li>Hex grid cached to offscreen canvas (never redrawn)</li>
+          <li>Territory gradients computed every 2 frames</li>
+          <li>Connection network computed every 3 frames (max 150 connections)</li>
+          <li>Dashboard DOM updates throttled to every 2 frames (30 FPS update rate)</li>
+          <li>Objects pooled for particles (zero GC pressure)</li>
+          <li>Agent filtering uses <code>for</code> loops instead of <code>.filter()</code> in hot paths</li>
+          <li>Minimap drawn in pixel coordinates outside the scaled world transform</li>
+          <li>Canvas operations batched: same-civ agents sorted to minimize state changes</li>
+        </ul>
+
+        <h3>Data Flow</h3>
+        <div class="box">
+          <pre>
+  Simulation.init()
+    &#9500;&#9472;&#9472; World.init() &#8594; spawns agents + resources
+    &#9500;&#9472;&#9472; Renderer() &#8594; pre-renders hex grid, generates stars
+    &#9492;&#9472;&#9472; loop()
+          &#9500;&#9472;&#9472; World.update() &#8594; mutates agent/resource state
+          &#9500;&#9472;&#9472; Renderer.render() &#8594; reads world state, draws canvas
+          &#9492;&#9472;&#9472; updateDashboard() &#8594; reads world state, updates DOM + charts
+          </pre>
+        </div>
+
+        <h3>Keyboard Event Flow</h3>
+        <div class="box">
+          <pre>
+  Spacebar &#8594; sim.togglePause() &#8594; toggles this.paused flag
+  R key   &#8594; sim.reset() &#8594; new World(), new init(), clears charts
+  Sliders &#8594; oninput &#8594; updates this.params &#8594; world.params = this.params
+          </pre>
+        </div>
+
+        <p style="margin-top:40px;text-align:center;color:var(--sim-dim);font-size:12px;font-weight:600;letter-spacing:2px">
+          MICROSCOPIC CIVILIZATION SIMULATOR v3.7 — DOCUMENTATION v1.0
+        </p>
+
+        <a href="civilization.html" class="back-link">&#8592; BACK TO SIMULATOR</a>
+
+        </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About</h4>
+                <p>PhD Researcher at IIT Guwahati, specializing in AI and Computer Vision. Passionate about pushing the boundaries of technology and innovation.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="./index.html">Home</a></li>
+                    <li><a href="./about.html">About</a></li>
+                    <li><a href="./projects.html">Projects</a></li>
+                    <li><a href="./pokemon.html">More Pokémons</a></li>
+                    <li><a href="./contact.html">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Connect</h4>
+                <p>Feel free to reach out for collaborations or just a friendly chat.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/abhaskumarsinha" target="_blank"><i class="fab fa-github"></i></a>
+                    <a href="https://www.linkedin.com/in/abhas-kumar-sinha/" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    <a href="mailto:abhaskumarsinha@gmail.com"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Abhas Kumar Sinha. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

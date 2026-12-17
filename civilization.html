@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-S28SLBF6SL"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+	
+	  gtag('config', 'G-S28SLBF6SL');
+	</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microscopic Civilization Simulator | Abhas Kumar Sinha</title>
+    
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="extras.css">
+    <link rel="stylesheet" href="showcase.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Real-time multi-agent simulation of microscopic civilizations — agents gather, build, fight, reproduce, and evolve in a closed toroidal world.">
+    <meta name="keywords" content="Civilization Simulator, Multi-Agent Simulation, AI, Emergent Behavior, Evolutionary Dynamics, Interactive Demo">
+    <link rel="canonical" href="https://abhaskumarsinha.github.io/civilization.html">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Microscopic Civilization Simulator | Interactive Multi-Agent AI Demo">
+    <meta property="og:description" content="Watch tiny civilizations — gatherers, warriors, builders, explorers, and leaders — compete, evolve, and collapse in real-time.">
+    <meta property="og:image" content="./civilization_preview.png">
+    <meta property="og:url" content="https://abhaskumarsinha.github.io/civilization.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Abhas Kumar Sinha">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Microscopic Civilization Simulator | Interactive Multi-Agent AI Demo">
+    <meta name="twitter:description" content="Watch tiny civilizations — gatherers, warriors, builders, explorers, and leaders — compete, evolve, and collapse in real-time.">
+    <meta name="twitter:image" content="./civilization_preview.png">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Microscopic Civilization Simulator",
+      "url": "https://abhaskumarsinha.github.io/civilization.html",
+      "description": "Real-time multi-agent simulation of microscopic civilizations with emergent behavior, resource competition, and evolutionary dynamics.",
+      "creator": {
+        "@type": "Person",
+        "name": "Abhas Kumar Sinha",
+        "sameAs": [
+          "https://github.com/abhaskumarsinha",
+          "https://www.linkedin.com/in/abhas-kumar-sinha/"
+        ]
+      },
+      "keywords": [
+        "Civilization Simulator",
+        "Multi-Agent Simulation",
+        "AI",
+        "Emergent Behavior",
+        "Evolutionary Dynamics"
+      ]
+    }
+    </script>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--sim-bg:#080820;--sim-panel:rgba(255,255,255,0.03);--sim-border:rgba(0,246,255,0.15);--sim-cyan:#00f6ff;--sim-magenta:#ff0066;--sim-amber:#ffaa00;--sim-blue:#4488ff;--sim-purple:#8844ff;--sim-red:#ff2244;--sim-green:#00ff88;--sim-text:#c8d8e8;--sim-dim:#8899bb}
+        .sim-body{font-family:'Space Grotesk',sans-serif;color:var(--sim-text);overflow-x:hidden;min-height:100vh;position:relative;z-index:1}
+        ::-webkit-scrollbar{width:4px}
+        ::-webkit-scrollbar-track{background:var(--sim-bg)}
+        ::-webkit-scrollbar-thumb{background:var(--sim-cyan);border-radius:2px}
+        .sim-container{max-width:100%;padding:16px 20px 20px}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--sim-panel);border:1px solid var(--sim-border);border-radius:12px;margin:10px 20px 12px;backdrop-filter:blur(10px)}
+        .sim-header h1{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:600;color:var(--sim-cyan);text-shadow:0 0 20px rgba(0,246,255,.3);letter-spacing:2px}
+        .sim-header h1 span{color:var(--sim-magenta);text-shadow:0 0 20px rgba(255,0,102,.3)}
+        .sim-header .status{display:flex;gap:14px;font-size:11px;font-weight:500;color:var(--sim-dim);align-items:center}
+        .sim-header .status .live{color:var(--sim-green);animation:pulse 1.5s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+        .dashboard{display:grid;grid-template-columns:260px 1fr 260px;grid-template-rows:1fr;gap:8px;padding:0 20px;max-height:calc(100vh - 200px)}
+        @media(max-width:1400px){.dashboard{grid-template-columns:220px 1fr 220px}}
+        @media(max-width:1100px){.dashboard{grid-template-columns:1fr;grid-template-rows:auto 400px auto auto;padding:0 12px}}
+        .panel{background:var(--sim-panel);border:1px solid var(--sim-border);border-radius:12px;padding:12px;position:relative;overflow:hidden;backdrop-filter:blur(10px);box-shadow:0 0 30px rgba(0,246,255,0.05)}
+        .panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--sim-cyan),transparent);opacity:.4}
+        .panel-title{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:600;color:var(--sim-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+        .panel-title .val{color:var(--sim-cyan);font-size:12px}
+        .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+        .stat-item{padding:4px 6px;border-left:2px solid var(--sim-cyan);background:rgba(0,246,255,.02);border-radius:0 4px 4px 0}
+        .stat-item .label{font-size:11px;font-weight:600;color:var(--sim-dim);text-transform:uppercase;letter-spacing:1px;font-family:'Space Grotesk',sans-serif}
+        .stat-item .value{font-size:14px;font-weight:700;font-family:'Orbitron',sans-serif}
+        .stat-item .value.cyan{color:var(--sim-cyan)}
+        .stat-item .value.magenta{color:var(--sim-magenta)}
+        .stat-item .value.amber{color:var(--sim-amber)}
+        .stat-item .value.green{color:var(--sim-green)}
+        .stat-item .value.red{color:var(--sim-red)}
+        .stat-item .value.blue{color:var(--sim-blue)}
+        .canvas-wrapper{position:relative;background:#000;overflow:hidden;min-height:400px;max-height:70vh;border-radius:12px;border:1px solid var(--sim-border);box-shadow:inset 0 0 40px rgba(0,0,0,0.5)}
+        .sim-body *{cursor:auto!important}.sim-body .btn,.sim-body button,.sim-body input,.sim-body select,.sim-body a{cursor:pointer!important}#simCanvas{width:100%;height:100%;display:block;cursor:crosshair!important;border-radius:12px}
+        .canvas-overlay{position:absolute;top:8px;left:10px;font-size:10px;font-weight:600;color:var(--sim-dim);font-family:'Orbitron',sans-serif;letter-spacing:1px;pointer-events:none;opacity:.7}
+        .civ-cards{display:flex;flex-direction:column;gap:5px;max-height:400px;overflow-y:auto}
+        .civ-card{padding:5px 8px;border-left:3px solid;background:rgba(255,255,255,.015);font-size:11px;font-weight:500;border-radius:0 6px 6px 0}
+        .civ-card .civ-name{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px}
+        .civ-card .civ-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:3px;font-size:10px;font-weight:500;color:var(--sim-dim)}
+        .civ-card .civ-stats span{display:flex;justify-content:space-between}
+        .civ-card .civ-stats .num{color:var(--sim-text);font-weight:700}
+        .civ-bar{height:2px;background:var(--sim-border);margin-top:4px;border-radius:2px;overflow:hidden}
+        .civ-bar .fill{height:100%;border-radius:2px;transition:width .3s}
+        .control-group{margin-bottom:6px}
+        .control-group label{font-size:11px;font-weight:500;color:var(--sim-dim);text-transform:uppercase;letter-spacing:1px;display:flex;justify-content:space-between;line-height:1.2;font-family:'Space Grotesk',sans-serif}
+        .control-group label .val{color:var(--sim-cyan);font-family:'Orbitron',sans-serif;font-size:11px;font-weight:600}
+        .control-group input[type=range]{width:100%;height:2px;-webkit-appearance:none;appearance:none;background:var(--sim-border);border-radius:2px;outline:none;margin:4px 0}
+        .control-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;background:var(--sim-cyan);border-radius:50%;cursor:pointer;box-shadow:0 0 10px rgba(0,246,255,.3)}
+        .control-group input[type=range]::-moz-range-thumb{width:10px;height:10px;background:var(--sim-cyan);border-radius:50%;cursor:pointer;border:none}
+        .btn{background:rgba(255,255,255,0.03);border:1px solid var(--sim-border);color:var(--sim-text);padding:5px 12px;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:500;letter-spacing:1px;cursor:pointer;transition:all .2s;border-radius:6px}
+        .btn:hover{border-color:var(--sim-cyan);color:var(--sim-cyan);box-shadow:0 0 15px rgba(0,246,255,.15)}
+        .btn.active{background:rgba(0,246,255,.1);border-color:var(--sim-cyan);color:var(--sim-cyan)}
+        .btn.danger:hover{border-color:var(--sim-magenta);color:var(--sim-magenta);box-shadow:0 0 15px rgba(255,0,102,.15)}
+        .charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 20px 8px}
+        .chart-box{background:var(--sim-panel);border:1px solid var(--sim-border);border-radius:12px;padding:8px;position:relative;backdrop-filter:blur(10px)}
+        .chart-box canvas{width:100%;height:80px;display:block}
+        .event-log{background:var(--sim-panel);border:1px solid var(--sim-border);border-radius:12px;padding:6px 14px;font-size:11px;font-weight:500;height:72px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:0 20px 20px;backdrop-filter:blur(10px)}
+        .event-log .event{display:flex;gap:8px;opacity:.8;animation:fadeIn .3s}
+        .event-log .event .t{color:var(--sim-dim);font-size:9px;font-weight:600;min-width:50px;font-family:'JetBrains Mono',monospace}
+        .event-log .event .msg{color:var(--sim-text)}
+        .event-log .event .msg.birth{color:var(--sim-green)}
+        .event-log .event .msg.death{color:var(--sim-red)}
+        .event-log .event .msg.combat{color:var(--sim-amber)}
+        .event-log .event .msg.build{color:var(--sim-blue)}
+        .event-log .event .msg.collapse{color:var(--sim-magenta)}
+        .event-log .event .msg.migrate{color:var(--sim-purple)}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:.8;transform:translateY(0)}}
+        .left-panel,.right-panel{display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+        .left-panel .panel,.right-panel .panel{flex:1;min-height:0}
+        .panel.scroll{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--sim-cyan) transparent;min-height:0}
+        .panel.scroll::-webkit-scrollbar{width:3px}
+        .panel.scroll::-webkit-scrollbar-thumb{background:var(--sim-cyan);border-radius:2px}
+        .panel.scroll::-webkit-scrollbar-track{background:transparent}
+        .gen-counters{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:6px;text-align:center}
+        .gen-counters div{font-size:10px;font-weight:600;color:var(--sim-dim);font-family:'Space Grotesk',sans-serif}
+        .gen-counters div .c{display:block;font-size:15px;font-weight:700;font-family:'Orbitron',sans-serif}
+        .status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
+        .status-dot.thriving{background:var(--sim-green);box-shadow:0 0 6px var(--sim-green)}
+        .status-dot.stable{background:var(--sim-blue);box-shadow:0 0 6px var(--sim-blue)}
+        .status-dot.declining{background:var(--sim-amber);box-shadow:0 0 6px var(--sim-amber)}
+        .status-dot.collapsing{background:var(--sim-red);box-shadow:0 0 6px var(--sim-red)}
+        .status-dot.extinct{background:var(--sim-dim);box-shadow:none}
+        .hex-grid{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l17.32 10v20L20 40 2.68 30V10z' fill='none' stroke='%2300f6ff' stroke-width='.5'/%3E%3C/svg%3E");background-size:40px 40px}
+        #tooltip{position:absolute;background:rgba(8,8,32,.95);border:1px solid var(--sim-border);border-radius:6px;padding:6px 10px;font-size:11px;font-weight:500;pointer-events:none;display:none;z-index:1000;max-width:200px}
+        #tooltip .tt-label{color:var(--sim-dim);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;font-family:'Orbitron',sans-serif}
+        #tooltip .tt-value{color:var(--sim-cyan);font-weight:700;font-size:11px}
+        .section-divider{font-size:10px;font-weight:700;color:var(--sim-dim);margin:6px 0 4px;letter-spacing:1px;text-transform:uppercase;border-top:1px solid rgba(0,246,255,0.08);padding-top:4px;font-family:'Space Grotesk',sans-serif}
+        .page-hero{opacity:1!important;transform:none!important}
+        @media(max-width:1100px){.charts-row{grid-template-columns:1fr}.event-log{margin:0 0 12px}.sim-container{padding:12px}}
+    </style>
+</head>
+<body>
+
+    <!-- Google Tag Manager (noscript) -->
+	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJWW6PRG"
+	height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+	<!-- End Google Tag Manager (noscript) -->
+
+    
+    <div class="particles-background"></div>
+    <div class="background-overlay"></div>
+    
+    <header class="nav-header">
+        <nav>
+            <div class="logo">AS</div>
+            <ul>
+                <li><a href="./index.html">Home</a></li>
+                <li><a href="./about.html">About</a></li>
+                <li><a href="./projects.html">Projects</a></li>
+                <li><a href="./blogs.html">Blog</a></li>
+                <li><a href="./contact.html">Contact</a></li>
+				<li><a href="./pokemon.html">More Pokémons</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <div class="glitch-container">
+                <h1 class="glitch" data-text="Microscopic Civilization Simulator">Microscopic Civilization Simulator</h1>
+            </div>
+            <p class="page-subtitle">Real-time multi-agent simulation — agents gather, build, fight, reproduce, and evolve in a closed world</p>
+        </section>
+
+        <div class="sim-body">
+        <div class="sim-header">
+          <h1>⟐ MICROSCOPIC <span>CIVILIZATION</span> SIMULATOR <span style="font-size:11px;color:var(--sim-dim)">v3.7</span></h1>
+          <div class="status">
+            <span><span class="live">●</span> LIVE</span>
+            <span id="simTime">T+00:00</span>
+            <span id="fpsDisplay">60 FPS</span>
+            <span id="genDisplay">GEN 0</span>
+            <button class="btn" id="pauseBtn" onclick="sim.togglePause()">&#9208; PAUSE</button>
+            <button class="btn danger" onclick="sim.reset()">&#10227; RESET</button>
+            <a href="DOCS.html" style="text-decoration:none"><button class="btn" style="border-color:var(--sim-amber);color:var(--sim-amber)">&#128214; DOCS</button></a>
+          </div>
+        </div>
+
+        <div class="dashboard">
+          <div class="left-panel">
+            <div class="panel" style="flex:2">
+              <div class="panel-title">&#128202; WORLD STATISTICS</div>
+              <div class="stat-grid">
+                <div class="stat-item"><div class="label">Total Population</div><div class="value cyan" id="statPop">0</div></div>
+                <div class="stat-item"><div class="label">Civilizations</div><div class="value amber" id="statCivs">0</div></div>
+                <div class="stat-item"><div class="label">Total Resources</div><div class="value green" id="statFood">0</div></div>
+                <div class="stat-item"><div class="label">Structures</div><div class="value blue" id="statStruct">0</div></div>
+                <div class="stat-item"><div class="label">Birth Rate</div><div class="value magenta" id="statBirths">0</div></div>
+                <div class="stat-item"><div class="label">Death Rate</div><div class="value red" id="statDeaths">0</div></div>
+                <div class="stat-item"><div class="label">Avg Health</div><div class="value" id="statHealth" style="color:var(--sim-cyan)">0</div></div>
+                <div class="stat-item"><div class="label">Wars Active</div><div class="value amber" id="statWars">0</div></div>
+              </div>
+              <div class="gen-counters">
+                <div>GATHER <span class="c cyan" id="roleGather">0</span></div>
+                <div>WARRIOR <span class="c magenta" id="roleWarrior">0</span></div>
+                <div>BUILDER <span class="c blue" id="roleBuilder">0</span></div>
+                <div>EXPLORER <span class="c purple" id="roleExplorer">0</span></div>
+                <div>LEADER <span class="c amber" id="roleLeader">0</span></div>
+              </div>
+            </div>
+            <div class="panel scroll" style="flex:1">
+              <div class="panel-title">&#129515; SIMULATION PARAMETERS</div>
+              <div id="controls"></div>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <div class="hex-grid"></div>
+            <canvas id="simCanvas"></canvas>
+            <div class="canvas-overlay" id="canvasOverlay">SECTOR &#9612;&#9612; - SCALE 1:1 &#9612;&#9612; MODE: OBSERVE</div>
+            <div id="tooltip"></div>
+          </div>
+
+          <div class="right-panel">
+            <div class="panel" style="flex:2">
+              <div class="panel-title">&#127963; CIVILIZATIONS <span class="val" id="civCount">0</span></div>
+              <div class="civ-cards" id="civCards"></div>
+            </div>
+            <div class="panel" style="flex:1">
+              <div class="panel-title">&#9881; QUICK CONTROLS</div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
+                <button class="btn" onclick="sim.panic()">&#128680; PANIC</button>
+                <button class="btn" onclick="sim.rainFood()">&#127783; RAIN FOOD</button>
+                <button class="btn" onclick="sim.plague()">&#9760; PLAGUE</button>
+                <button class="btn" onclick="sim.goldenAge()">&#10024; GOLDEN AGE</button>
+                <button class="btn" onclick="sim.invasion()">&#128126; INVASION</button>
+              </div>
+              <div style="margin-top:8px">
+                <div class="control-group">
+                  <label>SIMULATION SPEED <span class="val" id="speedVal">1.0x</span></label>
+                  <input type="range" id="speedSlider" min="0" max="5" step="0.1" value="1">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-box">
+            <div class="panel-title">&#128200; POPULATION HISTORY <span class="val" id="popLatest">0</span></div>
+            <canvas id="popChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="panel-title">&#128202; RESOURCE TREND <span class="val" id="resLatest">0</span></div>
+            <canvas id="resChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="panel-title">&#127919; CIVILIZATION POWER <span class="val" id="powLatest">0</span></div>
+            <canvas id="powerChart"></canvas>
+          </div>
+        </div>
+
+        <div class="event-log" id="eventLog">
+          <div class="event"><span class="t">INIT</span><span class="msg">Microscopic Civilization Simulator v3.7 initialized</span></div>
+          <div class="event"><span class="t">INIT</span><span class="msg">Awaiting simulation start...</span></div>
+        </div>
+    </main>
+
+    <script>
+    // ============================================================
+    // MICROSCOPIC CIVILIZATION SIMULATOR v3.7
+    // ============================================================
+
+    const CIV_COLORS = ['#00f0c8','#ff0066','#ffaa00','#4488ff','#8844ff','#ff4488'];
+    const CIV_NAMES = ['CYAN DYNASTY', 'CRIMSON HIVE', 'AMBER COLLECTIVE', 'AZURE FEDERATION', 'VIOLET CABAL', 'ROSE SWARM'];
+    const ROLE_NAMES = ['GATHERER','WARRIOR','BUILDER','EXPLORER','LEADER'];
+
+    const PARAMS = {
+      worldSize: {label:'World Size',val:800,min:400,max:1200,step:50,cat:'world'},
+      initialPop: {label:'Initial Pop/Civ',val:10,min:3,max:80,step:1,cat:'world'},
+      civCount: {label:'Civilizations',val:3,min:1,max:6,step:1,cat:'world'},
+      foodGrowth: {label:'Food Growth Rate',val:0.03,min:0.005,max:0.15,step:0.005,cat:'resources'},
+      maxFood: {label:'Max Food',val:60,min:20,max:600,step:10,cat:'resources'},
+      mutationRate: {label:'Mutation Rate',val:0.05,min:0,max:0.25,step:0.01,cat:'evolution'},
+      combatDamage: {label:'Combat Damage',val:12,min:2,max:30,step:1,cat:'combat'},
+      combatCooldown: {label:'Combat Cooldown',val:30,min:5,max:80,step:5,cat:'combat'},
+      buildSpeed: {label:'Build Speed',val:0.02,min:0.005,max:0.08,step:0.005,cat:'build'},
+      migrationRate: {label:'Migration Rate',val:0.01,min:0,max:0.05,step:0.005,cat:'behavior'},
+      reproThreshold: {label:'Repro Energy',val:80,min:30,max:95,step:5,cat:'population'},
+      reproCost: {label:'Repro Cost',val:40,min:10,max:60,step:5,cat:'population'},
+      maxPop: {label:'Max Population',val:400,min:100,max:1000,step:50,cat:'population'},
+      foodEnergy: {label:'Food Energy',val:25,min:5,max:60,step:5,cat:'resources'},
+      senseRadius: {label:'Sense Radius',val:150,min:50,max:400,step:25,cat:'behavior'},
+    };
+
+    function rand(a,b){return Math.random()*(b-a)+a}
+    function randInt(a,b){return Math.floor(rand(a,b))}
+    function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+    function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+    function lerp(a,b,t){return a+(b-a)*t}
+    function colorStr(hex,alpha=1){return hex+(Math.round(alpha*255).toString(16).padStart(2,'0'))}
+
+    class Agent {
+      constructor(x,y,civ,role){
+        this.x=x;this.y=y;
+        this.vx=rand(-1,1);this.vy=rand(-1,1);
+        this.civ=civ;
+        this.role=role;
+        this.health=100;
+        this.energy=rand(40,70);
+        this.age=0;
+        this.maxAge=randInt(300,800);
+        this.strength=rand(5,15)+(role===1?10:0);
+        this.speed=rand(0.8,1.5)+(role===3?0.5:0);
+        this.intel=rand(3,10)+(role===4?5:0);
+        this.size=2+this.strength*0.15;
+        this.alive=true;
+        this.combatCooldown=0;
+        this.target=null;
+        this.homeX=x;this.homeY=y;
+        this.generation=1;
+        this.trail=[];
+      }
+
+      update(world){
+        if(!this.alive)return;
+        this.age++;
+        this.energy-=0.02+this.role*0.005;
+        if(this.combatCooldown>0)this.combatCooldown--;
+
+        if(this.energy<=0||this.health<=0||this.age>this.maxAge){
+          this.alive=false;return;
+        }
+
+        if(this.energy<10)this.health-=0.05;
+
+        switch(this.role){
+          case 0: this.behaveGatherer(world);break;
+          case 1: this.behaveWarrior(world);break;
+          case 2: this.behaveBuilder(world);break;
+          case 3: this.behaveExplorer(world);break;
+          case 4: this.behaveLeader(world);break;
+        }
+
+        this.x+=this.vx*this.speed;
+        this.y+=this.vy*this.speed;
+        if(this.x<0)this.x+=world.size;
+        if(this.x>world.size)this.x-=world.size;
+        if(this.y<0)this.y+=world.size;
+        if(this.y>world.size)this.y-=world.size;
+        this.trail.push({x:this.x,y:this.y});
+        if(this.trail.length>8)this.trail.shift();
+      }
+
+      behaveGatherer(world){
+        let nearest=null,nd=Infinity;
+        for(let r of world.resources){
+          if(r.amount<=0)continue;
+          let d=dist(this,r);
+          if(d<nd&&d<world.params.senseRadius){nd=d;nearest=r;}
+        }
+        if(nearest&&nd<15){
+          let take=Math.min(nearest.amount,world.params.foodEnergy);
+          nearest.amount-=take;
+          this.energy+=take;
+          this.vx+=rand(-2,2);this.vy+=rand(-2,2);
+        }else if(nearest){
+          let a=Math.atan2(nearest.y-this.y,nearest.x-this.x);
+          this.vx+=Math.cos(a)*0.3;this.vy+=Math.sin(a)*0.3;
+        }else{
+          this.vx+=rand(-0.2,0.2);this.vy+=rand(-0.2,0.2);
+        }
+        this.limitSpeed();
+      }
+
+      behaveWarrior(world){
+        let target=null,td=Infinity;
+        for(let a of world.agents){
+          if(a===this||!a.alive||a.civ===this.civ)continue;
+          let d=dist(this,a);
+          if(d<td&&d<world.params.senseRadius){td=d;target=a;}
+        }
+        if(target&&td<20){
+          if(this.combatCooldown<=0){
+            let dmg=world.params.combatDamage*(this.strength/(this.strength+target.strength+1));
+            target.health-=dmg;
+            target.energy-=dmg*0.3;
+            this.combatCooldown=world.params.combatCooldown;
+            if(target.health<=0){
+              target.alive=false;
+              this.energy+=10;
+              world.warCount++;
+              world._flashTimer=1;
+              world.particles?.emit(target.x,target.y,CIV_COLORS[this.civ],15,{life:30,size:2,vx:rand(-3,3),vy:rand(-3,3)});
+              world.addEvent('\u2694\uFE0F '+CIV_NAMES[this.civ]+' warrior slays '+CIV_NAMES[target.civ]+' '+ROLE_NAMES[target.role], 'combat');
+            }
+          }
+        }else if(target){
+          let a=Math.atan2(target.y-this.y,target.x-this.x);
+          this.vx+=Math.cos(a)*0.4;this.vy+=Math.sin(a)*0.4;
+        }else{
+          this.vx+=rand(-0.15,0.15);this.vy+=rand(-0.15,0.15);
+        }
+        let hd=dist(this,{x:this.homeX,y:this.homeY});
+        if(hd>200){
+          let a=Math.atan2(this.homeY-this.y,this.homeX-this.x);
+          this.vx+=Math.cos(a)*0.3;this.vy+=Math.sin(a)*0.3;
+        }
+        this.limitSpeed();
+      }
+
+      behaveBuilder(world){
+        let canBuild=true;
+        for(let s of world.structures){
+          if(dist(this,s)<30&&s.civ===this.civ){canBuild=false;break;}
+        }
+        if(canBuild&&this.energy>50){
+          let s=world.addStructure(this.x+rand(-20,20),this.y+rand(-20,20),this.civ);
+          if(s)this.energy-=30;
+        }
+        let nearest=null,nd=Infinity;
+        for(let r of world.resources){
+          if(r.amount<=0)continue;
+          let d=dist(this,r);
+          if(d<nd&&d<world.params.senseRadius){nd=d;nearest=r;}
+        }
+        if(nearest&&this.energy<40&&nd<15){
+          let take=Math.min(nearest.amount,world.params.foodEnergy);
+          nearest.amount-=take;this.energy+=take;
+        }else if(nearest&&this.energy<40){
+          let a=Math.atan2(nearest.y-this.y,nearest.x-this.x);
+          this.vx+=Math.cos(a)*0.2;this.vy+=Math.sin(a)*0.2;
+        }else{
+          this.vx+=rand(-0.1,0.1);this.vy+=rand(-0.1,0.1);
+        }
+        this.limitSpeed();
+      }
+
+      behaveExplorer(world){
+        this.vx+=rand(-0.5,0.5);this.vy+=rand(-0.5,0.5);
+        this.homeX=this.x;this.homeY=this.y;
+        this.limitSpeed();
+        let nearest=null,nd=Infinity;
+        for(let r of world.resources){
+          if(r.amount<=0)continue;
+          let d=dist(this,r);
+          if(d<nd&&d<world.params.senseRadius){nd=d;nearest=r;}
+        }
+        if(nearest&&this.energy<30&&nd<15){
+          let take=Math.min(nearest.amount,world.params.foodEnergy);
+          nearest.amount-=take;this.energy+=take;
+        }
+      }
+
+      behaveLeader(world){
+        let hd=dist(this,{x:this.homeX,y:this.homeY});
+        if(hd>100){
+          let a=Math.atan2(this.homeY-this.y,this.homeX-this.x);
+          this.vx+=Math.cos(a)*0.5;this.vy+=Math.sin(a)*0.5;
+        }else{
+          this.vx*=0.95;this.vy*=0.95;
+        }
+        for(let a of world.agents){
+          if(a===this||!a.alive||a.civ!==this.civ)continue;
+          if(dist(this,a)<40){
+            a.energy+=0.01;
+            a.health+=0.005;
+          }
+        }
+        this.limitSpeed();
+        this.energy+=0.01;
+      }
+
+      limitSpeed(){
+        let m=Math.hypot(this.vx,this.vy);
+        let max=3+this.role*0.3;
+        if(m>max){this.vx=(this.vx/m)*max;this.vy=(this.vy/m)*max;}
+        if(m>0.1){this.vx*=0.98;this.vy*=0.98;}
+      }
+    }
+
+    class Resource {
+      constructor(x,y,amount){
+        this.x=x;this.y=y;
+        this.amount=amount||rand(10,30);
+        this.maxAmount=this.amount;
+      }
+    }
+
+    class Structure {
+      constructor(x,y,civ,type){
+        this.x=x;this.y=y;
+        this.civ=civ;
+        this.type=type||0;
+        this.health=50;
+        this.level=1;
+      }
+    }
+
+    class World {
+      constructor(params){
+        this.params=params;
+        this.size=params.worldSize;
+        this.agents=[];
+        this.resources=[];
+        this.structures=[];
+        this.civCount=params.civCount;
+        this.events=[];
+        this.time=0;
+        this.generation=1;
+        this.totalBorn=0;
+        this.totalDied=0;
+        this.lastBirths=0;
+        this.lastDeaths=0;
+        this.warCount=0;
+        this.history=[];
+        this.recordInterval=10;
+        this._flashTimer=0;
+        this.particles=null;
+      }
+
+      init(){
+        this.agents=[];this.resources=[];this.structures=[];
+        for(let i=0;i<this.params.maxFood;i++){
+          this.resources.push(new Resource(rand(20,this.size-20),rand(20,this.size-20)));
+        }
+        for(let c=0;c<this.civCount;c++){
+          let cx=rand(100,this.size-100),cy=rand(100,this.size-100);
+          for(let i=0;i<this.params.initialPop;i++){
+            let role=i===0?4:randInt(0,4);
+            let a=new Agent(cx+rand(-60,60),cy+rand(-60,60),c,role);
+            a.generation=1;
+            this.agents.push(a);
+          }
+        }
+        this.addEvent('\uD83E\uDDA0 Simulation initialized with '+this.agents.length+' agents across '+this.civCount+' civilizations','birth');
+      }
+
+      update(){
+        this.time++;
+        for(let a of this.agents)a.update(this);
+        let deadCount=0;
+        this.agents=this.agents.filter(a=>{if(!a.alive){deadCount++;return false;}return true;});
+        this.totalDied+=deadCount;
+
+        if(this.agents.length<this.params.maxPop){
+          let toBreed=[];
+          for(let a of this.agents){
+            if(a.alive&&a.energy>this.params.reproThreshold&&a.age>50)toBreed.push(a);
+          }
+          for(let a of toBreed){
+            if(this.agents.length>=this.params.maxPop)break;
+            if(Math.random()>0.02)continue;
+            let child=new Agent(a.x+rand(-20,20),a.y+rand(-20,20),a.civ,Math.random()<0.15?randInt(0,4):a.role);
+            child.energy=40;
+            child.generation=a.generation+1;
+            if(child.generation>this.generation)this.generation=child.generation;
+            if(Math.random()<this.params.mutationRate){
+              child.strength+=rand(-3,3);child.speed+=rand(-0.3,0.3);child.intel+=rand(-2,2);
+              child.strength=clamp(child.strength,1,25);child.speed=clamp(child.speed,0.3,3);child.intel=clamp(child.intel,1,20);
+            }
+            child.homeX=a.homeX;child.homeY=a.homeY;
+            a.energy-=this.params.reproCost;
+            this.agents.push(child);
+            this.totalBorn++;
+            if(this.totalBorn%20===0)this.addEvent('\uD83E\uDDEC New generation born (Gen '+child.generation+')', 'birth');
+          }
+        }
+
+        for(let r of this.resources){
+          if(r.amount<r.maxAmount)r.amount=Math.min(r.maxAmount,r.amount+this.params.foodGrowth*r.maxAmount);
+        }
+        let activeRes=this.resources.filter(r=>r.amount>0).length;
+        if(activeRes<this.params.maxFood*0.7){
+          for(let i=0;i<3;i++){
+            if(this.resources.length<this.params.maxFood*1.5)this.resources.push(new Resource(rand(20,this.size-20),rand(20,this.size-20)));
+          }
+        }
+
+        for(let c=0;c<this.civCount;c++){
+          let civStructs=this.structures.filter(s=>s.civ===c).length;
+          if(civStructs<5&&this.agents.filter(a=>a.alive&&a.civ===c).length>5&&Math.random()<0.005){
+            let cx=this.agents.find(a=>a.civ===c);
+            if(cx) this.addStructure(cx.x+rand(-50,50),cx.y+rand(-50,50),c);
+          }
+        }
+
+        for(let c=0;c<this.civCount;c++){
+          let alive=this.agents.filter(a=>a.alive&&a.civ===c).length;
+          let prevCount=this._prevCivCount&&this._prevCivCount[c]!==undefined?this._prevCivCount[c]:alive;
+          if(alive===0&&prevCount>0)this.addEvent('\uD83D\uDC80 '+CIV_NAMES[c]+' has COLLAPSED - all members extinct','collapse');
+          if(!this._prevCivCount)this._prevCivCount={};
+          this._prevCivCount[c]=alive;
+        }
+
+        if(this.agents.filter(a=>a.alive).length===0&&this.time>100&&this.time%120===0){
+          this.addEvent('\uD83D\uDD04 All civilizations extinct. Restarting simulation...','collapse');
+          this.agents=[];this.structures=[];this.resources=[];
+          this.civCount=this.params.civCount;
+          for(let i=0;i<this.params.maxFood;i++)this.resources.push(new Resource(rand(20,this.size-20),rand(20,this.size-20)));
+          for(let c=0;c<this.civCount;c++){
+            let cx=rand(100,this.size-100),cy=rand(100,this.size-100);
+            for(let i=0;i<this.params.initialPop;i++){
+              let role=i===0?4:randInt(0,4);
+              let a=new Agent(cx+rand(-60,60),cy+rand(-60,60),c,role);
+              a.generation=1;this.agents.push(a);
+            }
+          }
+          this.addEvent('\uD83E\uDDA0 New simulation cycle started with '+this.agents.length+' agents','birth');
+        }
+
+        if(this.time%this.recordInterval===0)this.recordSnapshot();
+        this.lastBirths=this.totalBorn;
+        this.lastDeaths=this.totalDied;
+      }
+
+      addStructure(x,y,civ){
+        if(this.structures.length>100)return null;
+        let s=new Structure(x,y,civ);
+        this.structures.push(s);
+        this.particles?.emit(x,y,CIV_COLORS[civ],20,{life:35,size:1.5,vx:rand(-1.5,1.5),vy:rand(-2,0.5),decay:0.96});
+        this.addEvent('\uD83C\uDFD7\uFE0F '+CIV_NAMES[civ]+' built a new structure','build');
+        return s;
+      }
+
+      addEvent(msg,type='info'){
+        this.events.push({time:this.time,msg,type});
+        if(this.events.length>200)this.events.shift();
+      }
+
+      recordSnapshot(){
+        let snap={time:this.time,pop:this.agents.filter(a=>a.alive).length,resources:this.resources.filter(r=>r.amount>0).length,structures:this.structures.length,civs:{}};
+        for(let c=0;c<this.civCount;c++){
+          let civAgents=this.agents.filter(a=>a.alive&&a.civ===c);
+          snap.civs[c]={pop:civAgents.length,health:civAgents.reduce((s,a)=>s+a.health,0)/(civAgents.length||1),avgStr:civAgents.reduce((s,a)=>s+a.strength,0)/(civAgents.length||1),structures:this.structures.filter(s=>s.civ===c).length};
+        }
+        this.history.push(snap);
+        if(this.history.length>500)this.history.shift();
+      }
+
+      getCivStats(c){
+        let agents=this.agents.filter(a=>a.alive&&a.civ===c);
+        let structures=this.structures.filter(s=>s.civ===c);
+        let avgHealth=agents.reduce((s,a)=>s+a.health,0)/(agents.length||1);
+        let avgEnergy=agents.reduce((s,a)=>s+a.energy,0)/(agents.length||1);
+        let totalStr=agents.reduce((s,a)=>s+a.strength,0);
+        let roles=[0,0,0,0,0];
+        for(let a of agents)roles[a.role]++;
+        let status='stable';
+        let pct=agents.length/Math.max(1,this.params.maxPop/this.civCount);
+        if(pct<0.05)status='collapsing';
+        else if(pct<0.15)status='declining';
+        else if(pct>0.4)status='thriving';
+        return {pop:agents.length,health:avgHealth,energy:avgEnergy,totalStr,structures:structures.length,roles,status};
+      }
+    }
+
+    class ParticleSystem {
+      constructor(){this.particles=[];this.pool=[]}
+      emit(x,y,color,count,opts={}){
+        for(let i=0;i<count;i++){
+          let p=this.pool.length?this.pool.pop():{};
+          p.x=x;p.y=y;
+          p.vx=opts.vx!==undefined?opts.vx:rand(-2,2);
+          p.vy=opts.vy!==undefined?opts.vy:rand(-2,2);
+          p.life=opts.life||randInt(15,45);
+          p.maxLife=p.life;
+          p.color=color;
+          p.size=opts.size||rand(1,2.5);
+          p.decay=opts.decay||0.97;
+          this.particles.push(p);
+        }
+      }
+      update(){
+        for(let i=this.particles.length-1;i>=0;i--){
+          let p=this.particles[i];
+          p.x+=p.vx;p.y+=p.vy;p.vx*=p.decay;p.vy*=p.decay;
+          if(--p.life<=0){this.pool.push(p);this.particles[i]=this.particles[this.particles.length-1];this.particles.pop();}
+        }
+      }
+      draw(ctx){
+        ctx.save();
+        for(let p of this.particles){
+          let a=p.life/p.maxLife;
+          ctx.globalAlpha=a*0.7;ctx.shadowColor=p.color;ctx.shadowBlur=6;
+          ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*a,0,6.28);ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    class HexGrid {
+      constructor(size){
+        this.canvas=document.createElement('canvas');
+        this.canvas.width=size;this.canvas.height=size;
+        let ctx=this.canvas.getContext('2d');
+        let hs=16,r3=Math.sqrt(3),w=hs*r3,h=hs*2,h3=h*0.75;
+        ctx.strokeStyle='rgba(0,240,200,0.045)';ctx.lineWidth=0.5;
+        for(let row=-1;row<size/h3+2;row++){
+          for(let col=-1;col<size/w+2;col++){
+            let x=col*w+(row%2)*w/2,y=row*h3;
+            ctx.beginPath();
+            for(let i=0;i<6;i++){let a=Math.PI/6+i*Math.PI/3,px=x+hs*Math.cos(a),py=y+hs*Math.sin(a);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+            ctx.closePath();ctx.stroke();
+          }
+        }
+      }
+    }
+
+    class Renderer {
+      constructor(canvas,world){
+        this.canvas=canvas;this.ctx=canvas.getContext('2d');this.world=world;
+        this.particles=new ParticleSystem();this.resize();
+        this._grid=new HexGrid(world.size);this._stars=this._genStars(world.size);
+        this._time=0;this._connFrame=0;this._connections=[];
+      }
+      setWorld(world){
+        this.world=world;this.particles=new ParticleSystem();
+        this._grid=new HexGrid(world.size);this._stars=this._genStars(world.size);this._connections=[];
+      }
+      resize(){let r=this.canvas.parentElement.getBoundingClientRect();this.canvas.width=r.width;this.canvas.height=r.height;this.w=r.width;this.h=r.height;}
+      _genStars(s){let a=new Array(120);for(let i=0;i<120;i++)a[i]={x:rand(0,s),y:rand(0,s),sz:rand(0.3,1),br:rand(0.3,0.9),ph:rand(0,6.28)};return a;}
+      render(){
+        let ctx=this.ctx,w=this.w,h=this.h,ws=this.world.size,s=Math.min(w/ws,h/ws),ox=(w-ws*s)/2,oy=(h-ws*s)/2;
+        ctx.fillStyle='#04040e';ctx.fillRect(0,0,w,h);
+        ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
+        ctx.fillStyle='#fff';
+        for(let st of this._stars){let tw=0.5+Math.sin(this._time*0.03+st.ph)*0.5;ctx.globalAlpha=st.br*tw*0.25;ctx.beginPath();ctx.arc(st.x,st.y,st.sz,0,6.28);ctx.fill();}
+        ctx.globalAlpha=1;
+        ctx.globalAlpha=0.4;ctx.drawImage(this._grid.canvas,0,0);
+        ctx.globalAlpha=1;
+        if(this._time%2===0)this._buildTerritory=null;
+        if(!this._buildTerritory){
+          this._buildTerritory=[];
+          for(let c=0;c<this.world.civCount;c++){
+            let ags=this.world.agents.filter(a=>a.alive&&a.civ===c);
+            if(ags.length<2)continue;
+            let cx=0,cy=0;for(let a of ags){cx+=a.x;cy+=a.y;}cx/=ags.length;cy/=ags.length;
+            let sp=0;for(let a of ags)sp=Math.max(sp,Math.hypot(a.x-cx,a.y-cy));
+            this._buildTerritory.push({cx,cy,sp:sp+40,col:CIV_COLORS[c]});
+          }
+        }
+        for(let t of this._buildTerritory){
+          let g=ctx.createRadialGradient(t.cx,t.cy,0,t.cx,t.cy,t.sp);
+          g.addColorStop(0,t.col+'33');g.addColorStop(0.6,t.col+'11');g.addColorStop(1,t.col+'00');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(t.cx,t.cy,t.sp,0,6.28);ctx.fill();
+        }
+        let rp=Math.sin(this._time*0.04)*0.3+0.7;
+        for(let r of this.world.resources){
+          if(r.amount<=0)continue;
+          let a=Math.min(1,r.amount/r.maxAmount*0.7+0.3),sz=2+Math.sqrt(r.amount)*0.3;
+          ctx.strokeStyle='rgba(0,255,136,'+(a*0.12*rp)+')';ctx.lineWidth=0.5;
+          ctx.beginPath();ctx.arc(r.x,r.y,sz+4+Math.sin(this._time*0.03+r.x)*1.5,0,6.28);ctx.stroke();
+          let g=ctx.createRadialGradient(r.x,r.y,0,r.x,r.y,sz*2.5);
+          g.addColorStop(0,'rgba(0,255,136,'+(a*0.5)+')');g.addColorStop(0.4,'rgba(0,255,136,'+(a*0.15)+')');g.addColorStop(1,'rgba(0,255,136,0)');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(r.x,r.y,sz*2.5,0,6.28);ctx.fill();
+          ctx.shadowColor='rgba(0,255,136,0.6)';ctx.shadowBlur=8;
+          ctx.fillStyle='rgba(0,255,136,'+(a*0.9)+')';ctx.beginPath();ctx.arc(r.x,r.y,sz,0,6.28);ctx.fill();
+          ctx.shadowBlur=0;
+        }
+        for(let st of this.world.structures){
+          let col=CIV_COLORS[st.civ],pu=Math.sin(this._time*0.04+st.x)*0.3+0.7;
+          ctx.shadowColor=col;ctx.shadowBlur=10;
+          ctx.strokeStyle='rgba(255,255,255,'+(0.12*pu)+')';ctx.lineWidth=0.5;ctx.strokeRect(st.x-9,st.y-9,18,18);
+          ctx.strokeStyle=col+'88';ctx.lineWidth=1.2;ctx.strokeRect(st.x-6,st.y-6,12,12);
+          ctx.fillStyle=col+'18';ctx.fillRect(st.x-5,st.y-5,10,10);
+          ctx.strokeStyle='rgba(255,255,255,'+(0.15*pu)+')';ctx.lineWidth=0.5;
+          ctx.beginPath();ctx.moveTo(st.x-9,st.y);ctx.lineTo(st.x+9,st.y);ctx.moveTo(st.x,st.y-9);ctx.lineTo(st.x,st.y+9);ctx.stroke();
+          let bk=4;ctx.strokeStyle=col+'aa';ctx.lineWidth=1;
+          ctx.beginPath();
+          ctx.moveTo(st.x-6,st.y-6+bk);ctx.lineTo(st.x-6,st.y-6);ctx.lineTo(st.x-6+bk,st.y-6);
+          ctx.moveTo(st.x+6-bk,st.y-6);ctx.lineTo(st.x+6,st.y-6);ctx.lineTo(st.x+6,st.y-6+bk);
+          ctx.moveTo(st.x-6,st.y+6-bk);ctx.lineTo(st.x-6,st.y+6);ctx.lineTo(st.x-6+bk,st.y+6);
+          ctx.moveTo(st.x+6-bk,st.y+6);ctx.lineTo(st.x+6,st.y+6);ctx.lineTo(st.x+6,st.y+6-bk);
+          ctx.stroke();ctx.shadowBlur=0;
+        }
+        this._connFrame=(this._connFrame+1)%3;
+        if(this._connFrame===0){
+          this._connections=[];let ags=[];for(let a of this.world.agents)if(a.alive)ags.push(a);
+          for(let i=0;i<ags.length&&this._connections.length<150;i++)for(let j=i+1;j<Math.min(i+5,ags.length);j++){let a=ags[i],b=ags[j];if(a.civ!==b.civ)continue;let d=Math.hypot(a.x-b.x,a.y-b.y);if(d<45&&d>0)this._connections.push({a,b,d});}
+        }
+        ctx.lineWidth=0.4;
+        for(let ln of this._connections){ctx.globalAlpha=(1-ln.d/45)*0.2;ctx.strokeStyle=CIV_COLORS[ln.a.civ];ctx.beginPath();ctx.moveTo(ln.a.x,ln.a.y);ctx.lineTo(ln.b.x,ln.b.y);ctx.stroke();}
+        ctx.globalAlpha=1;
+        let alives=[];for(let a of this.world.agents)if(a.alive)alives.push(a);alives.sort((a,b)=>a.civ-b.civ);
+        for(let a of alives)this.drawAgent(ctx,a);
+        if(this._time%15===0)this.particles.emit(rand(20,ws-20),rand(20,ws-20),'rgba(0,240,200,0.5)',1,{vx:rand(-0.2,0.2),vy:rand(-1,-0.1),life:80,size:0.8,decay:0.995});
+        this.particles.update();this.particles.draw(ctx);
+        let sy=(this._time*4)%(ws*2);
+        if(sy<ws){
+          ctx.save();ctx.globalAlpha=0.06+Math.sin(this._time*0.05)*0.02;ctx.strokeStyle='#00f0c8';
+          let grad=ctx.createLinearGradient(0,sy-15,0,sy+15);grad.addColorStop(0,'rgba(0,240,200,0)');grad.addColorStop(0.5,'rgba(0,240,200,'+(0.08+Math.sin(this._time*0.1)*0.03)+')');grad.addColorStop(1,'rgba(0,240,200,0)');
+          ctx.strokeStyle=grad;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(ws,sy);ctx.stroke();ctx.restore();
+        }
+        let sa=this._time*0.015;
+        ctx.save();ctx.globalAlpha=0.05;ctx.fillStyle='rgba(0,240,200,0.06)';ctx.beginPath();ctx.moveTo(ws/2,ws/2);ctx.arc(ws/2,ws/2,ws*0.65,sa-0.25,sa);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(0,240,200,0.08)';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(ws/2,ws/2);ctx.lineTo(ws/2+Math.cos(sa)*ws*0.65,ws/2+Math.sin(sa)*ws*0.65);ctx.stroke();ctx.restore();
+        let fi=this.world._flashTimer||0;if(fi>0)this.world._flashTimer*=0.9;
+        ctx.strokeStyle=fi>0.1?'rgba(255,'+Math.round(200-fi*200)+','+Math.round(200-fi*200)+','+(0.15+fi*0.4)+')':'rgba(0,240,200,0.12)';
+        ctx.lineWidth=2+fi*3;ctx.shadowColor=fi>0.1?'#ff0044':'transparent';ctx.shadowBlur=fi*15;ctx.strokeRect(0,0,ws,ws);ctx.shadowBlur=0;
+        ctx.restore();
+        let ms=75,mp=6,mx=w-ms-mp,my=oy+mp+10;
+        ctx.fillStyle='rgba(5,5,16,0.85)';ctx.strokeStyle='rgba(0,240,200,0.2)';ctx.lineWidth=0.5;ctx.fillRect(mx,my,ms,ms);ctx.strokeRect(mx,my,ms,ms);
+        let mm=ms/ws;ctx.fillStyle='rgba(0,255,136,0.25)';
+        for(let r of this.world.resources)if(r.amount>0)ctx.fillRect(mx+r.x*mm,my+r.y*mm,0.8,0.8);
+        for(let a of this.world.agents)if(a.alive){ctx.fillStyle=CIV_COLORS[a.civ];ctx.fillRect(mx+a.x*mm,my+a.y*mm,1.2,1.2);}
+        this._time++;
+      }
+      drawAgent(ctx,a){
+        let col=CIV_COLORS[a.civ],r=a.size+2,pu=Math.sin(this._time*0.08+a.x)*0.2+0.8;
+        for(let i=0;i<a.trail.length;i++){let t=a.trail[i],al=i/a.trail.length*0.3;ctx.globalAlpha=al;ctx.fillStyle=col;let ts=1+i/a.trail.length*0.6;ctx.beginPath();ctx.arc(t.x,t.y,ts,0,6.28);ctx.fill();}
+        ctx.globalAlpha=1;
+        ctx.shadowColor=col;ctx.shadowBlur=15*pu;ctx.globalAlpha=0.15*pu;ctx.fillStyle=col;ctx.beginPath();ctx.arc(a.x,a.y,r*3.5,0,6.28);ctx.fill();ctx.globalAlpha=1;
+        ctx.shadowBlur=12;ctx.globalAlpha=0.95;
+        switch(a.role){
+          case 0:ctx.fillStyle=col;ctx.beginPath();ctx.arc(a.x,a.y,r,0,6.28);ctx.fill();ctx.strokeStyle='rgba(255,255,255,'+(0.3*pu)+')';ctx.lineWidth=0.5;ctx.beginPath();ctx.arc(a.x,a.y,r+1.8,0,6.28*0.6);ctx.stroke();break;
+          case 1:ctx.fillStyle=col;let ang=Math.atan2(a.vy,a.vx);ctx.beginPath();ctx.moveTo(a.x+Math.cos(ang)*r*2,a.y+Math.sin(ang)*r*2);ctx.lineTo(a.x+Math.cos(ang+2.5)*r*0.9,a.y+Math.sin(ang+2.5)*r*0.9);ctx.lineTo(a.x+Math.cos(ang-2.5)*r*0.9,a.y+Math.sin(ang-2.5)*r*0.9);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,0.7)';ctx.beginPath();ctx.arc(a.x+Math.cos(ang)*r*1.4,a.y+Math.sin(ang)*r*1.4,1.2,0,6.28);ctx.fill();break;
+          case 2:ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<6;i++){let a2=this._time*0.04+i*1.047,px=a.x+r*1.1*Math.cos(a2),py=a.y+r*1.1*Math.sin(a2);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=0.5;ctx.stroke();break;
+          case 3:ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a.x,a.y-r*1.6);ctx.lineTo(a.x+r*1.6,a.y);ctx.lineTo(a.x,a.y+r*1.6);ctx.lineTo(a.x-r*1.6,a.y);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,'+(0.3+Math.sin(this._time*0.12)*0.3)+')';ctx.beginPath();ctx.arc(a.x,a.y,1,0,6.28);ctx.fill();break;
+          case 4:ctx.fillStyle=col;ctx.shadowBlur=25;ctx.beginPath();ctx.arc(a.x,a.y,r*1.4,0,6.28);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,0.7)';for(let i=0;i<5;i++){let a2=-1.57+i*1.256;ctx.beginPath();ctx.arc(a.x+Math.cos(a2)*r*1.2,a.y+Math.sin(a2)*r*1.2,0.7,0,6.28);ctx.fill();}break;
+        }
+        ctx.globalAlpha=1;ctx.shadowBlur=0;
+        if(a.health<60){let bw=r*2.2,bh=1.2;ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(a.x-bw/2,a.y-r-bh-3,bw,bh);ctx.fillStyle=a.health>30?'rgba(255,200,0,0.7)':'rgba(255,0,0,0.7)';ctx.fillRect(a.x-bw/2,a.y-r-bh-3,bw*(a.health/60),bh);}
+      }
+    }
+
+    class Chart {
+      constructor(canvas,color,label,min=0,max=null){
+        this.canvas=canvas;this.ctx=canvas.getContext('2d');this.color=color;this.label=label;
+        this.min=min;this.max=max;this.data=[];this.maxPoints=150;this.multiColor=null;this.resize();
+      }
+      resize(){let rect=this.canvas.parentElement.getBoundingClientRect();this.canvas.width=rect.width-8;this.canvas.height=80;this.w=this.canvas.width;this.h=this.canvas.height;}
+      addPoint(val){this.data.push(val);if(this.data.length>this.maxPoints)this.data.shift();}
+      setMultiColor(colors){this.multiColor=colors;}
+      draw(){
+        let ctx=this.ctx,w=this.w,h=this.h;ctx.clearRect(0,0,w,h);
+        if(this.data.length<2)return;
+        let maxVal=this.max;
+        if(!maxVal){
+          if(this.multiColor&&this.data.length>0){let allVals=[];for(let d of this.data){if(typeof d==='object'){for(let k in d){if(typeof d[k]==='number')allVals.push(d[k]);}}else allVals.push(d);}maxVal=allVals.length>0?Math.max(...allVals)*1.2:10;}
+          else maxVal=Math.max(...this.data)*1.2;
+          if(maxVal<10)maxVal=10;
+        }
+        let minVal=this.min;
+        ctx.strokeStyle='rgba(0,246,255,0.06)';ctx.lineWidth=0.5;
+        for(let i=0;i<4;i++){let y=h-h*i/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+        let step=w/(this.data.length-1);ctx.lineWidth=1.5;ctx.shadowBlur=4;
+        if(this.multiColor){
+          for(let c=0;c<this.multiColor.length;c++){
+            ctx.strokeStyle=colorStr(this.multiColor[c],0.7);ctx.shadowColor=this.multiColor[c];ctx.beginPath();let first=true;
+            for(let i=0;i<this.data.length;i++){let val=this.data[i][c]!==undefined?this.data[i][c]:0;let x=i*step,y=h-((val-minVal)/(maxVal-minVal))*h*0.9-h*0.05;if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);}
+            ctx.stroke();
+          }
+        }else{
+          ctx.strokeStyle=colorStr(this.color,0.8);ctx.shadowColor=this.color;ctx.beginPath();
+          for(let i=0;i<this.data.length;i++){let x=i*step,y=h-((this.data[i]-minVal)/(maxVal-minVal))*h*0.9-h*0.05;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+          ctx.stroke();
+        }
+        ctx.shadowBlur=0;ctx.fillStyle='rgba(0,246,255,0.3)';ctx.font='8px monospace';ctx.textAlign='right';ctx.fillText(Math.round(maxVal),w-2,10);ctx.fillText(Math.round(minVal),w-2,h-2);
+      }
+    }
+
+    class Simulation {
+      constructor(){
+        this.paused=false;this.speed=1;this.world=null;this.renderer=null;this.charts={};this.stats={};
+        this.animId=null;this.lastTime=0;this.frameCount=0;this.fpsTimer=0;this.fps=0;this.tickAccum=0;this.params={};this._dashFrame=0;
+      }
+      getParamsFromControls(){let p={};for(let key in PARAMS){let el=document.getElementById('param_'+key);p[key]=el?parseFloat(el.value):PARAMS[key].val;}return p;}
+      init(){
+        this.params=this.getParamsFromControls();
+        this.world=new World(this.params);this.world.init();
+        this.renderer=new Renderer(document.getElementById('simCanvas'),this.world);
+        this.world.particles=this.renderer.particles;
+        this.charts.pop=new Chart(document.getElementById('popChart'),'#00f6ff','Population');
+        this.charts.res=new Chart(document.getElementById('resChart'),'#00ff88','Resources');
+        this.charts.power=new Chart(document.getElementById('powerChart'),'#ffaa00','Power');
+        this.buildControls();
+        document.getElementById('speedSlider').addEventListener('input',(e)=>{this.speed=parseFloat(e.target.value);document.getElementById('speedVal').textContent=this.speed.toFixed(1)+'x';});
+        window.addEventListener('resize',()=>{this.renderer.resize();for(let k in this.charts)this.charts[k].resize();});
+        let cw=document.getElementById('canvasWrapper');
+        cw.addEventListener('mousemove',(e)=>{
+          let rect=cw.getBoundingClientRect(),mx=e.clientX-rect.left,my=e.clientY-rect.top;
+          let wsize=this.world.size,sx=this.renderer.w/wsize,sy=this.renderer.h/wsize,s=Math.min(sx,sy),ox=(this.renderer.w-wsize*s)/2,oy=(this.renderer.h-wsize*s)/2;
+          let wx=(mx-ox)/s,wy=(my-oy)/s;
+          if(wx>=0&&wx<=wsize&&wy>=0&&wy<=wsize){
+            let tip=document.getElementById('tooltip'),nearest=null,nd=50;
+            for(let a of this.world.agents){if(!a.alive)continue;let d=dist({x:wx,y:wy},a);if(d<nd){nd=d;nearest=a;}}
+            if(nearest){tip.style.display='block';tip.style.left=(e.clientX-cw.getBoundingClientRect().left+12)+'px';tip.style.top=(e.clientY-cw.getBoundingClientRect().top-10)+'px';tip.innerHTML='<div class="tt-label">'+CIV_NAMES[nearest.civ]+' '+ROLE_NAMES[nearest.role]+'</div><div class="tt-value">HP:'+Math.round(nearest.health)+' EN:'+Math.round(nearest.energy)+' STR:'+nearest.strength.toFixed(1)+' GEN:'+nearest.generation+'</div>';}
+            else tip.style.display='none';
+          }else document.getElementById('tooltip').style.display='none';
+        });
+        cw.addEventListener('mouseleave',()=>{document.getElementById('tooltip').style.display='none';});
+        document.addEventListener('keydown',(e)=>{if(e.code==='Space'){e.preventDefault();this.togglePause();}if(e.code==='KeyR')this.reset();});
+        this.lastTime=performance.now();this.loop(this.lastTime);
+      }
+      buildControls(){
+        const container=document.getElementById('controls');container.innerHTML='';
+        let cats={world:'\uD83C\uDF0D World',resources:'\uD83C\uDF3F Resources',evolution:'\uD83E\uDDEC Evolution',combat:'\u2694\uFE0F Combat',build:'\uD83C\uDFD7\uFE0F Building',behavior:'\uD83E\uDDE0 Behavior',population:'\uD83D\uDC65 Population'};
+        let currentCat='';
+        for(let key in PARAMS){let p=PARAMS[key];if(p.cat!==currentCat){currentCat=p.cat;container.innerHTML+='<div class="section-divider">'+cats[p.cat]+'</div>';}}
+        for(let key in PARAMS){let p=PARAMS[key];container.innerHTML+='<div class="control-group"><label>'+p.label+' <span class="val" id="disp_'+key+'">'+p.val+'</span></label><input type="range" id="param_'+key+'" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+p.val+'"></div>';}
+        for(let key in PARAMS){let el=document.getElementById('param_'+key);if(el){el.addEventListener('input',(e)=>{let v=parseFloat(e.target.value);document.getElementById('disp_'+key).textContent=v;this.params=this.getParamsFromControls();if(this.world)this.world.params=this.params;});}}
+      }
+      togglePause(){this.paused=!this.paused;document.getElementById('pauseBtn').textContent=this.paused?'\u25B6 PLAY':'\u23F8 PAUSE';document.getElementById('pauseBtn').className='btn'+(this.paused?' active':'');if(!this.paused)this.lastTime=performance.now();}
+      reset(){this.params=this.getParamsFromControls();this.world=new World(this.params);this.world.init();this.renderer.setWorld(this.world);this.world.particles=this.renderer.particles;for(let k in this.charts)this.charts[k].data=[];document.getElementById('eventLog').innerHTML='';this.world.addEvent('\uD83D\uDD04 Simulation reset','info');}
+      panic(){for(let a of this.world.agents){if(a.alive&&Math.random()<0.6){a.health-=30;a.energy-=20;}}this.world.addEvent('\uD83D\uDEA8 PANIC EVENT - widespread chaos ensues','death');}
+      rainFood(){for(let i=0;i<50;i++){this.world.resources.push(new Resource(rand(20,this.world.size-20),rand(20,this.world.size-20),rand(20,50)));}this.world.addEvent('\uD83C\uDF27\uFE0F FOOD RAIN - resources abundant','birth');}
+      plague(){let count=0;for(let a of this.world.agents){if(a.alive&&Math.random()<0.3){a.health-=50;a.alive=a.health>0;count++;}}this.world.addEvent('\u2620\uFE0F PLAGUE - '+count+' agents perished','death');}
+      goldenAge(){for(let a of this.world.agents){if(a.alive){a.energy=Math.min(100,a.energy+30);a.health=Math.min(100,a.health+20);}}this.world.addEvent('\u2728 GOLDEN AGE - all agents boosted','birth');}
+      invasion(){
+        let civIdx=this.world.civCount;
+        if(civIdx>=CIV_COLORS.length){CIV_COLORS.push('#'+Math.floor(rand(0x888888,0xffffff)).toString(16).padStart(6,'0'));CIV_NAMES.push('INVADER '+civIdx);}
+        this.world.civCount++;let cx=rand(100,this.world.size-100),cy=rand(100,this.world.size-100);
+        for(let i=0;i<20;i++){let a=new Agent(cx+rand(-40,40),cy+rand(-40,40),civIdx,randInt(0,4));a.strength+=5;a.speed+=0.3;this.world.agents.push(a);}
+        this.world.addEvent('\uD83D\uDC7E INVASION - hostile forces detected!','combat');
+      }
+      loop(timestamp){
+        if(!this.paused){
+          let dt=Math.min((timestamp-this.lastTime)/1000,0.05);this.lastTime=timestamp;
+          this.frameCount++;this.fpsTimer+=dt;
+          if(this.fpsTimer>=0.5){this.fps=Math.round(this.frameCount/this.fpsTimer);document.getElementById('fpsDisplay').textContent=this.fps+' FPS';this.frameCount=0;this.fpsTimer=0;}
+          let steps=this.speed<=0?0:Math.max(1,Math.round(this.speed));
+          for(let i=0;i<steps;i++)this.world.update();
+          if(this.world.history.length>0){
+            let last=this.world.history[this.world.history.length-1];
+            if(this.world.civCount>1){let popData={};for(let c=0;c<this.world.civCount;c++)popData[c]=last.civs[c]?last.civs[c].pop:0;this.charts.pop.addPoint(popData);}else this.charts.pop.addPoint(last.pop);
+            this.charts.res.addPoint(last.resources);
+            if(this.world.civCount>1){let powData={};for(let c=0;c<this.world.civCount;c++)powData[c]=last.civs[c]?last.civs[c].pop*last.civs[c].avgStr:0;this.charts.power.addPoint(powData);}else this.charts.power.addPoint(last.pop);
+            let colors=[];for(let c=0;c<this.world.civCount;c++)colors.push(CIV_COLORS[c]);this.charts.pop.setMultiColor(colors);this.charts.power.setMultiColor(colors);
+          }
+          this.renderer.render();
+          this._dashFrame++;if(this._dashFrame%2===0)this.updateDashboard();
+        }
+        this.animId=requestAnimationFrame((t)=>this.loop(t));
+      }
+      updateDashboard(){
+        let w=this.world,alive=w.agents.filter(a=>a.alive),totalRes=w.resources.filter(r=>r.amount>0).length,roles=[0,0,0,0,0];
+        for(let a of alive)roles[a.role]++;
+        document.getElementById('statPop').textContent=alive.length;document.getElementById('statCivs').textContent=w.civCount;document.getElementById('statFood').textContent=totalRes;
+        document.getElementById('statStruct').textContent=w.structures.length;document.getElementById('statBirths').textContent=w.totalBorn;document.getElementById('statDeaths').textContent=w.totalDied;
+        document.getElementById('statHealth').textContent=alive.length>0?(alive.reduce((s,a)=>s+a.health,0)/alive.length).toFixed(1):'0';document.getElementById('statWars').textContent=w.warCount;
+        document.getElementById('roleGather').textContent=roles[0];document.getElementById('roleWarrior').textContent=roles[1];document.getElementById('roleBuilder').textContent=roles[2];document.getElementById('roleExplorer').textContent=roles[3];document.getElementById('roleLeader').textContent=roles[4];
+        let mins=Math.floor(w.time/6000),secs=Math.floor((w.time%6000)/100);
+        document.getElementById('simTime').textContent='T+'+String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');document.getElementById('genDisplay').textContent='GEN '+w.generation;
+        let h=w.history;document.getElementById('popLatest').textContent=h.length>0?h[h.length-1].pop:'0';document.getElementById('resLatest').textContent=h.length>0?h[h.length-1].resources:'0';
+        let lastPow=h.length>0&&h[h.length-1].civs[0]?(h[h.length-1].civs[0].pop*h[h.length-1].civs[0].avgStr).toFixed(0):'0';document.getElementById('powLatest').textContent=lastPow;
+        let topCiv=-1,topPop=0;for(let c=0;c<w.civCount;c++){let s=w.getCivStats(c);if(s.pop>topPop){topPop=s.pop;topCiv=c;}}
+        document.getElementById('canvasOverlay').textContent='POP:'+alive.length+' \u2588 CIVS:'+w.civCount+' \u2588 LEADER:'+(topCiv>=0?CIV_NAMES[topCiv]:'N/A')+' \u2588 TIME:T+'+String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+        this.charts.pop.draw();this.charts.res.draw();this.charts.power.draw();
+        let cardsHtml='',totalPop=alive.length;
+        for(let c=0;c<w.civCount;c++){let s=w.getCivStats(c),col=CIV_COLORS[c],pct=totalPop>0?(s.pop/totalPop*100).toFixed(1):'0',statusDot=s.status,barPct=w.params.maxPop>0?Math.min(100,s.pop/(w.params.maxPop/w.civCount)*100):0;
+        cardsHtml+='<div class="civ-card" style="border-color:'+col+'"><div class="civ-name"><span class="status-dot '+statusDot+'"></span>'+CIV_NAMES[c]+'</div><div class="civ-stats"><span>POP <span class="num">'+s.pop+'</span></span><span>STR <span class="num">'+s.totalStr.toFixed(0)+'</span></span><span>HP <span class="num">'+s.health.toFixed(0)+'</span></span><span>EN <span class="num">'+s.energy.toFixed(0)+'</span></span><span>STRUCT <span class="num">'+s.structures+'</span></span><span>DOM <span class="num">'+pct+'%</span></span></div><div class="civ-bar"><div class="fill" style="width:'+barPct+'%;background:'+col+'"></div></div></div>';}
+        document.getElementById('civCards').innerHTML=cardsHtml;document.getElementById('civCount').textContent=w.civCount;
+        let log=document.getElementById('eventLog');
+        while(log.children.length<w.events.length){let e=w.events[log.children.length],div=document.createElement('div');div.className='event';div.innerHTML='<span class="t">'+e.time+'</span><span class="msg '+e.type+'">'+e.msg+'</span>';log.appendChild(div);log.scrollTop=log.scrollHeight;}
+      }
+    }
+
+    const sim = new Simulation();
+    window.addEventListener('load',()=>sim.init());
+    </script>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About</h4>
+                <p>PhD Researcher at IIT Guwahati, specializing in AI and Computer Vision. Passionate about pushing the boundaries of technology and innovation.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="./index.html">Home</a></li>
+                    <li><a href="./about.html">About</a></li>
+                    <li><a href="./projects.html">Projects</a></li>
+                    <li><a href="./pokemon.html">More Pokémons</a></li>
+                    <li><a href="./contact.html">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Connect</h4>
+                <p>Feel free to reach out for collaborations or just a friendly chat.</p>
+                <div class="footer-social">
+                    <a href="https://github.com/abhaskumarsinha" target="_blank"><i class="fab fa-github"></i></a>
+                    <a href="https://www.linkedin.com/in/abhas-kumar-sinha/" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    <a href="mailto:abhaskumarsinha@gmail.com"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Abhas Kumar Sinha. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

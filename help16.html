@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC-16 Beginner Guide | Learn Assembly, Memory &amp; Booting | Abhas Kumar Sinha</title>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-S28SLBF6SL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-S28SLBF6SL', { page_path: '/help16.html' });
+</script>
+
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="canonical" href="https://abhaskumarsinha.github.io/help16.html">
+
+<meta name="description" content="Learn how a computer really works, step by step. This beginner-friendly PC-16 guide explains logic gates, assembly, opcodes, memory, BIOS calls, and how a machine boots from floppy or hard disk.">
+<meta name="keywords" content="PC-16 guide, learn assembly for beginners, how computers work, opcodes explained, memory addresses, logic gates, BIOS, bootloader, floppy boot, hard disk boot, computer architecture tutorial, interactive learning, Abhas Kumar Sinha">
+<meta name="author" content="Abhas Kumar Sinha">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="robots" content="index, follow, max-image-preview:large">
+
+<meta property="og:title" content="PC-16 Beginner Guide | Learn How a Computer Really Works">
+<meta property="og:description" content="From logic gates to a booting OS. A plain-English, hands-on guide to assembly, memory, BIOS, and disk booting in the PC-16 simulator.">
+<meta property="og:image" content="https://abhaskumarsinha.github.io/social_media_card.png">
+<meta property="og:image:secure_url" content="https://abhaskumarsinha.github.io/social_media_card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="PC-16 Beginner Guide by Abhas Kumar Sinha — learn how a computer works with an interactive 16-bit simulator">
+<meta property="og:url" content="https://abhaskumarsinha.github.io/help16.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abhas Kumar Sinha">
+<meta property="og:locale" content="en_US">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PC-16 Beginner Guide | Learn How a Computer Really Works">
+<meta name="twitter:description" content="From logic gates to a booting OS. A plain-English guide to assembly, memory, BIOS, and disk booting.">
+<meta name="twitter:image" content="https://abhaskumarsinha.github.io/social_media_card.png">
+<meta name="twitter:image:alt" content="PC-16 Beginner Guide by Abhas Kumar Sinha — learn how a computer works with an interactive 16-bit simulator">
+<meta name="twitter:site" content="@abhaskrsinha">
+<meta name="twitter:creator" content="@abhaskrsinha">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "PC-16 Beginner Guide",
+  "url": "https://abhaskumarsinha.github.io/help16.html",
+  "image": "https://abhaskumarsinha.github.io/social_media_card.png",
+  "description": "A beginner-friendly teaching guide for the PC-16 browser simulator, covering assembly, opcodes, memory addresses, views, BIOS services, disks, and booting.",
+  "learningResourceType": "Teaching guide",
+  "educationalLevel": "Beginner",
+  "isAccessibleForFree": true,
+  "about": [
+    "Computer architecture",
+    "Logic gates",
+    "16-bit assembly language",
+    "Memory and addressing",
+    "BIOS and bootloaders"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Abhas Kumar Sinha",
+    "url": "https://abhaskumarsinha.github.io/",
+    "sameAs": [
+      "https://github.com/abhaskumarsinha",
+      "https://www.linkedin.com/in/abhas-kumar-sinha/"
+    ]
+  }
+}
+</script>
+
+<style>
+  :root{
+    --primary-color:#00f6ff;--secondary-color:#7000ff;--accent-color:#ff0066;
+    --background-color:#0a0a0a;--text-color:#ffffff;
+    --bg:var(--background-color);--cyan:var(--primary-color);--violet:var(--secondary-color);
+    --green:#59ff9d;--amber:#ffbe55;--red:#ff5c7a;--text:var(--text-color);
+    --muted:rgba(255,255,255,.66);--line:rgba(0,246,255,.28);--card:rgba(255,255,255,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:'Space Grotesk','Segoe UI',Arial,sans-serif;line-height:1.7}
+  .background-overlay{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,10,.5),rgba(10,10,10,.86))}
+  .particles-background{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 12% 18%,rgba(0,246,255,.11),transparent 28%),radial-gradient(circle at 88% 12%,rgba(112,0,255,.13),transparent 30%),radial-gradient(circle at 50% 100%,rgba(255,0,102,.07),transparent 42%)}
+  .nav-header{position:fixed;top:0;width:100%;padding:1rem 2rem;z-index:1000;background:rgba(10,10,10,.8);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1200px;margin:0 auto}
+  .logo{font-size:2rem;font-weight:700;background:linear-gradient(45deg,var(--primary-color),var(--secondary-color));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .logo a{text-decoration:none;-webkit-text-fill-color:transparent}
+  nav ul{display:flex;gap:2rem;list-style:none}
+  nav a{color:var(--text);text-decoration:none;font-weight:500;transition:color .3s ease,text-shadow .3s ease}
+  nav a:hover{color:var(--primary-color);text-shadow:0 0 10px rgba(0,246,255,.5)}
+  .nav-toggle{display:none;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;font-size:18px}
+  .site-main{position:relative;z-index:2}
+  .page-hero{min-height:48vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8rem 2rem 3rem}
+  .glitch{font-size:clamp(2.5rem,7vw,4rem);font-weight:700;text-transform:uppercase;line-height:1.05;position:relative;text-shadow:.05em 0 0 var(--primary-color),-.05em -.025em 0 var(--secondary-color),-.025em .05em 0 var(--accent-color);animation:glitch 500ms infinite}
+  @keyframes glitch{
+    0%,14%{text-shadow:.05em 0 0 var(--primary-color),-.05em -.025em 0 var(--secondary-color),-.025em .05em 0 var(--accent-color)}
+    15%,49%{text-shadow:-.05em -.025em 0 var(--primary-color),.025em .025em 0 var(--secondary-color),-.05em -.05em 0 var(--accent-color)}
+    50%,99%{text-shadow:.025em .05em 0 var(--primary-color),.05em 0 0 var(--secondary-color),0 -.05em 0 var(--accent-color)}
+    100%{text-shadow:-.025em 0 0 var(--primary-color),-.025em -.025em 0 var(--secondary-color),-.025em -.05em 0 var(--accent-color)}
+  }
+  .page-subtitle{font-size:1.15rem;color:rgba(255,255,255,.72);margin-top:1rem;max-width:760px}
+  .hero-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1.4rem}
+  .sim-chip{padding:.35rem .85rem;border:1px solid rgba(0,246,255,.35);border-radius:20px;background:rgba(0,246,255,.08);color:var(--primary-color);font-size:.85rem}
+  .back-button{display:inline-flex;align-items:center;justify-content:center;margin-top:1.5rem;padding:.6rem 1.2rem;border:2px solid var(--primary-color);border-radius:6px;color:var(--text);text-decoration:none;font-weight:600;box-shadow:0 0 10px rgba(0,246,255,.2);transition:all .3s ease}
+  .back-button:hover{background:var(--primary-color);color:#061014;box-shadow:0 0 20px rgba(0,246,255,.45)}
+  .page-content{max-width:1400px;margin:0 auto;padding:1rem 2rem 4rem}
+  .content-card{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:15px;box-shadow:0 0 15px rgba(0,246,255,.1);position:relative;overflow:hidden;transition:box-shadow .3s ease}
+  .content-card:hover{box-shadow:0 0 30px rgba(0,246,255,.2),0 0 50px rgba(112,0,255,.12)}
+  .doc-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:1.5rem;align-items:start}
+  .toc{position:sticky;top:88px;padding:1.2rem;max-height:calc(100vh - 110px);overflow:auto}
+  .toc h3{color:var(--primary-color);font-size:.8rem;letter-spacing:.14em;margin-bottom:.8rem}
+  .toc ul{list-style:none}
+  .toc li{margin-bottom:.45rem}
+  .toc a{color:rgba(255,255,255,.72);text-decoration:none;font-size:.88rem;display:block;padding:.28rem .5rem;border-left:2px solid transparent;transition:all .2s ease}
+  .toc a:hover{color:var(--primary-color);border-left-color:var(--primary-color);background:rgba(0,246,255,.07)}
+  .doc-main{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
+  .doc-card{padding:1.5rem}
+  .doc-card h2{font-size:1.5rem;color:var(--primary-color);margin-bottom:.6rem}
+  .doc-card h3{font-size:1.05rem;color:#fff;margin:1.1rem 0 .4rem}
+  .doc-card p{margin:.55rem 0;color:rgba(255,255,255,.82)}
+  .doc-card ul,.doc-card ol{margin:.6rem 0 .6rem 1.2rem;color:rgba(255,255,255,.82)}
+  .doc-card li{margin:.3rem 0}
+  .lede{font-size:1.05rem;color:#fff}
+  .callout{padding:1rem;border-radius:10px;background:rgba(0,246,255,.07);border-left:3px solid var(--primary-color);margin:1rem 0}
+  .callout.tip{background:rgba(89,255,157,.07);border-left-color:var(--green)}
+  .callout.warn{background:rgba(255,190,85,.08);border-left-color:var(--amber)}
+  .callout strong{color:#fff}
+  pre{background:rgba(2,7,14,.82);border:1px solid rgba(0,246,255,.18);border-radius:8px;padding:1rem;overflow:auto;margin:.8rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.5;color:#b9e9ff;white-space:pre}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(0,246,255,.1);color:#9ff4ff;padding:.1rem .35rem;border-radius:4px;font-size:.88em}
+  .table-wrap{overflow-x:auto;margin:.8rem 0}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:520px}
+  th,td{padding:.55rem .65rem;border-bottom:1px solid rgba(255,255,255,.09);text-align:left;vertical-align:top}
+  th{color:var(--primary-color);font-weight:600;white-space:nowrap}
+  td code{white-space:nowrap}
+  .steps{counter-reset:lesson;display:grid;gap:.8rem;margin-top:1rem}
+  .step{position:relative;padding:1rem 1rem 1rem 3.2rem;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .step::before{counter-increment:lesson;content:counter(lesson);position:absolute;left:1rem;top:1rem;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:var(--primary-color);color:#061014;font-weight:700;font-size:.8rem}
+  .step h4{color:#fff;font-size:.98rem;margin-bottom:.2rem}
+  .step p{margin:0;font-size:.88rem}
+  footer{background:rgba(10,10,10,.9);backdrop-filter:blur(10px);padding:3rem 2rem;margin-top:4rem;border-top:1px solid rgba(255,255,255,.1);position:relative;z-index:2}
+  .footer-content{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+  .footer-section h4{color:var(--primary-color);margin-bottom:1rem;font-size:1.2rem}
+  .footer-section p{color:rgba(255,255,255,.7);font-size:.9rem}
+  .footer-links{list-style:none}
+  .footer-links li{margin-bottom:.5rem}
+  .footer-links a{color:rgba(255,255,255,.7);text-decoration:none;transition:color .3s ease}
+  .footer-links a:hover{color:var(--primary-color)}
+  .footer-bottom{text-align:center;padding-top:2rem;margin-top:2rem;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);font-size:.9rem}
+  .footer-social{display:flex;gap:1rem;margin-top:1rem}
+  .footer-social a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(0,246,255,.3);border-radius:50%;color:rgba(255,255,255,.7);transition:all .3s ease}
+  .footer-social a:hover{color:var(--primary-color);border-color:var(--primary-color);transform:translateY(-3px)}
+  .footer-social svg{width:18px;height:18px;fill:currentColor}
+  @media(max-width:968px){
+    .doc-layout{grid-template-columns:1fr}
+    .toc{position:static;max-height:none}
+    .toc ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem}
+  }
+  @media(max-width:768px){
+    .nav-header{padding:1rem}
+    .nav-toggle{display:inline-flex}
+    nav ul{display:none;position:absolute;top:100%;left:1rem;right:1rem;flex-direction:column;gap:.75rem;padding:1rem;background:rgba(10,10,10,.96);border:1px solid rgba(0,246,255,.25);border-radius:12px}
+    nav ul.open{display:flex}
+    .page-hero{min-height:40vh;padding:6rem 1rem 2.5rem}
+    .glitch{font-size:clamp(2rem,10vw,2.8rem)}
+    .page-subtitle{font-size:1rem}
+    .page-content{padding:1rem 1rem 3rem}
+    .doc-card{padding:1.1rem}
+    .toc ul{grid-template-columns:1fr}
+    .footer-content{grid-template-columns:1fr;text-align:center}
+    .footer-social{justify-content:center}
+  }
+  @media(prefers-reduced-motion:reduce){.glitch{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJWW6PRG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<div class="particles-background" aria-hidden="true"></div>
+<div class="background-overlay" aria-hidden="true"></div>
+
+<header class="nav-header">
+  <nav>
+    <div class="logo"><a href="https://abhaskumarsinha.github.io/">AS</a></div>
+    <button class="nav-toggle" id="siteNavToggle" type="button" aria-label="Open navigation" aria-controls="siteNav" aria-expanded="false">☰</button>
+    <ul id="siteNav">
+      <li><a href="https://abhaskumarsinha.github.io/">Home</a></li>
+      <li><a href="./about.html">About</a></li>
+      <li><a href="./projects.html">Projects</a></li>
+      <li><a href="./blogs.html">Blog</a></li>
+      <li><a href="./contact.html">Contact</a></li>
+      <li><a href="./pokemon.html">More Pokémons</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="site-main">
+  <section class="page-hero">
+    <div class="glitch-container"><h1 class="glitch" data-text="PC-16 GUIDE">PC-16 GUIDE</h1></div>
+    <p class="page-subtitle">A friendly tour of a tiny computer. No prior assembly experience needed—we will start with “what is a bit?” and work up to booting an operating system.</p>
+    <div class="hero-chips" aria-label="Guide topics">
+      <span class="sim-chip">Gates</span><span class="sim-chip">Assembly</span><span class="sim-chip">Opcodes</span><span class="sim-chip">Memory</span><span class="sim-chip">Booting</span>
+    </div>
+    <a class="back-button" href="./pc16.html">← BACK TO THE SIMULATOR</a>
+  </section>
+
+  <section class="page-content">
+    <div class="doc-layout">
+      <aside class="toc content-card" aria-label="Guide contents">
+        <h3>ON THIS PAGE</h3>
+        <ul>
+          <li><a href="#start">Start here</a></li>
+          <li><a href="#architecture">Computer architecture</a></li>
+          <li><a href="#tour">The five moving parts</a></li>
+          <li><a href="#memory-types">RAM, ROM &amp; firmware</a></li>
+          <li><a href="#addresses">Addresses &amp; memory map</a></li>
+          <li><a href="#bits">8-bit vs 16-bit</a></li>
+          <li><a href="#assembly">Writing assembly</a></li>
+          <li><a href="#opcodes">All opcodes</a></li>
+          <li><a href="#interrupts">Interrupts &amp; BIOS</a></li>
+          <li><a href="#bios">BIOS services table</a></li>
+          <li><a href="#disassembly">Disassembly &amp; stepping</a></li>
+          <li><a href="#views">The four views</a></li>
+          <li><a href="#memory">Inspect RAM</a></li>
+          <li><a href="#boot">Boot floppy / HDD</a></li>
+          <li><a href="#baremetal">Bare-metal tutorial</a></li>
+          <li><a href="#commands">Shell commands</a></li>
+          <li><a href="#lessons">Your first lesson</a></li>
+          <li><a href="#troubleshoot">Troubleshooting</a></li>
+          <li><a href="#console">Console helpers</a></li>
+        </ul>
+      </aside>
+
+      <div class="doc-main">
+        <article class="doc-card content-card" id="start">
+          <h2>Start here: what is this thing?</h2>
+          <p class="lede">PC-16 is a pretend 16-bit computer built inside a web page. It is not a perfect old PC. It is a teaching model: small enough to understand, but rich enough to show the real chain from a logic gate to a working shell.</p>
+          <p>Think of it like a miniature computer you can open up while it is running. You can type a tiny program, watch the instruction pointer move, look at the ALU adding two numbers bit by bit, inspect a byte in RAM, and boot an operating system from a simulated floppy disk.</p>
+          <div class="callout tip"><strong>Good news:</strong> you cannot break anything. The worst that happens is a halted CPU or a strange message on the screen. Press <code>RESET</code> or <code>MINIMAL BOOT</code> to recover.</div>
+          <p>The whole thing runs in your browser. Nothing is installed and nothing is sent anywhere.</p>
+        </article>
+
+        <article class="doc-card content-card" id="architecture">
+          <h2>Computer architecture in plain English</h2>
+          <p>Computer architecture is just the "shape" of a computer: what parts exist, what each part is responsible for, and how they talk to each other. You do not need electronics background to get the big idea.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Part</th><th>Simple meaning</th><th>In PC-16</th></tr></thead>
+            <tbody>
+              <tr><td><strong>CPU</strong></td><td>The worker. It reads instructions and does them one by one.</td><td>16-bit CPU with registers like AX, BX, IP, SP.</td></tr>
+              <tr><td><strong>Clock</strong></td><td>A heartbeat. Each tick gives the CPU a chance to do work.</td><td>The speed slider / cycles per second.</td></tr>
+              <tr><td><strong>Bus</strong></td><td>The shared wires/road that carry addresses and data.</td><td>16-bit data bus (you can switch to 8-bit for teaching).</td></tr>
+              <tr><td><strong>RAM</strong></td><td>Fast working memory. Loses contents on reset/power off.</td><td>64 KB flat memory.</td></tr>
+              <tr><td><strong>ROM / firmware</strong></td><td>Built-in code meant to be there at startup.</td><td>BIOS ROM area + BIOS handlers/vectors.</td></tr>
+              <tr><td><strong>I/O devices</strong></td><td>Things the CPU can talk to: screen, keyboard, disk, timer.</td><td>CRT, keyboard, PIT timer, PIC, floppy, HDD.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>The fetch–decode–execute loop</h3>
+          <p>A CPU mostly repeats one loop:</p>
+          <ol>
+            <li><strong>Fetch:</strong> read the next instruction from memory at <code>IP</code> (instruction pointer).</li>
+            <li><strong>Decode:</strong> figure out which instruction it is (the opcode).</li>
+            <li><strong>Execute:</strong> do it (add, move, jump, call BIOS, etc.).</li>
+            <li><strong>Repeat:</strong> move to the next instruction, unless a jump/interrupt changed <code>IP</code>.</li>
+          </ol>
+          <p>When you press <code>STEP INST</code>, you are watching exactly one trip around this loop.</p>
+        </article>
+
+        <article class="doc-card content-card" id="tour">
+          <h2>The five moving parts</h2>
+          <p>Every computer, real or toy, keeps the same basic promise: it follows instructions, changes tiny storage cells, and talks to devices. In PC-16 those pieces are visible.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Part</th><th>What it is</th><th>Where you see it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>CPU</strong></td><td>Fetches one 4-byte instruction at a time and carries it out.</td><td>Registers panel, disassembly panel, <code>STEP INST</code></td></tr>
+              <tr><td><strong>Memory</strong></td><td>64 KB of bytes. Programs, data, stack and boot code all live here.</td><td><code>CELLS</code> view, hex panel, memory heatmap</td></tr>
+              <tr><td><strong>Gates</strong></td><td>Tiny switches that implement logic like AND, OR, XOR and storage bits.</td><td><code>BOARD</code>, <code>GATES</code>, <code>CIRCUIT</code> views</td></tr>
+              <tr><td><strong>BIOS</strong></td><td>Built-in helper code for screen, disk, keyboard and boot services.</td><td><code>INT 0x10</code>, <code>INT 0x13</code>, <code>INT 0x80</code></td></tr>
+              <tr><td><strong>Devices</strong></td><td>CRT, keyboard, timer, interrupt controller, floppy and hard disk.</td><td>Right-hand PC unit panel and block diagram</td></tr>
+            </tbody>
+          </table></div>
+          <p>A useful mental picture: the CPU is the chef, RAM is the recipe page, gates are the kitchen wiring, BIOS is the instruction book, and the devices are the stove, screen and delivery truck.</p>
+        </article>
+
+        <article class="doc-card content-card" id="memory-types">
+          <h2>RAM, ROM, firmware, and BIOS</h2>
+          <p>These words sound similar, but they mean different things. Here is the beginner version:</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Term</th><th>What it means</th><th>What happens on reset?</th><th>In PC-16</th></tr></thead>
+            <tbody>
+              <tr><td><strong>RAM</strong></td><td>Random Access Memory. The CPU can read and write it quickly while working.</td><td>It is cleared/reset for this simulation.</td><td>The main 64 KB workspace (code, data, stack).</td></tr>
+              <tr><td><strong>ROM</strong></td><td>Read-Only Memory. Meant for fixed data/code.</td><td>Normally stays the same.</td><td><code>0xC000–0xCFFF</code> is reserved ROM area (reads as 0, writes ignored).</td></tr>
+              <tr><td><strong>Firmware</strong></td><td>Built-in low-level software stored in a device/machine to make hardware usable.</td><td>Available immediately at startup.</td><td>The BIOS behavior is the firmware-like layer in this teaching machine.</td></tr>
+              <tr><td><strong>BIOS</strong></td><td>Basic Input/Output System. A kind of firmware that helps boot and provides simple services.</td><td>Runs/gets ready before your OS.</td><td>Installs IVT, handles <code>INT 0x10/0x13/0x16/0x19/0x80</code>, etc.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout"><strong>Easy way to remember:</strong> RAM is your desk (scratch space). ROM/firmware is the instruction manual glued inside the machine. BIOS is that manual’s startup chapter.</div>
+          <p>On a real PC, BIOS/UEFI firmware lives in non-volatile flash memory. PC-16 simplifies this: you still get the BIOS services and the boot behavior, but the focus is on learning the flow.</p>
+        </article>
+
+        <article class="doc-card content-card" id="addresses">
+          <h2>Addresses: where everything lives</h2>
+          <p>Memory is a long row of numbered boxes. Each box holds one byte. The number on a box is its <strong>address</strong>. PC-16 uses a flat 64 KB space, so addresses run from <code>0x0000</code> to <code>0xFFFF</code>. There are no segments to worry about.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Address range</th><th>Used for</th><th>Beginner note</th></tr></thead>
+            <tbody>
+              <tr><td><code>0x0000–0x007F</code></td><td>Interrupt vector table (IVT)</td><td>The CPU looks here to find handlers for IRQs 0–31.</td></tr>
+              <tr><td><code>0x0200–0x0203</code></td><td>Teaching syscall vector</td><td>This one extra vector points to the <code>INT 0x80</code> BIOS helper.</td></tr>
+              <tr><td><code>0x0100–0x7BFE</code></td><td>General RAM</td><td>Your programs and data can live here, except the four reserved bytes at <code>0x0200</code>.</td></tr>
+              <tr><td><code>0x7BFF</code></td><td>Default stack pointer</td><td>The stack grows downward from here.</td></tr>
+              <tr><td><code>0x7C00–0x7DFF</code></td><td>Boot sector</td><td>BIOS loads the first disk sector here. This is why boot sources use <code>ORG 0x7C00</code>.</td></tr>
+              <tr><td><code>0x7E00–0x7FFF</code></td><td>Stage 2 loader</td><td>Stage 1 reads the second disk sector here.</td></tr>
+              <tr><td><code>0x8000–0x8FFF</code></td><td>Kernel / shell</td><td>Stage 2 loads up to 8 sectors (4096 bytes) here. Kernels use <code>ORG 0x8000</code>.</td></tr>
+              <tr><td><code>0xC000–0xCFFF</code></td><td>BIOS ROM area</td><td>Reserved. Reads return 0 and writes are ignored.</td></tr>
+              <tr><td><code>0xE000+</code></td><td>BIOS handler stubs</td><td>Each interrupt vector points to <code>0xE000 + vector × 4</code>.</td></tr>
+              <tr><td><code>0xFF00</code></td><td>Small BIOS stub</td><td>Helps reset and boot behavior.</td></tr>
+              <tr><td><code>0xFFFE–0xFFFF</code></td><td>Reset vector</td><td>On reset, the CPU starts at the address stored here.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout"><strong>Why 0x7C00?</strong> It is a classic PC convention. The BIOS finishes its own work, then loads the first bootable disk sector at that address and jumps to it. PC-16 keeps that tradition so the boot story feels familiar.</div>
+          <h3>How addressing works (the useful mental model)</h3>
+          <ul>
+            <li><strong>An address is just a number.</strong> <code>0x7C00</code> means “byte number 31744”. Hex is used because it maps nicely to bits.</li>
+            <li><strong>A pointer is an address stored in a register.</strong> If <code>SI = 0x8010</code>, then <code>MOV AL, [SI]</code> reads the byte at <code>0x8010</code>.</li>
+            <li><strong>Little-endian:</strong> 16-bit values are stored low byte first. <code>DW 0xAA55</code> becomes bytes <code>55 AA</code> in memory.</li>
+            <li><strong>Instruction pointer (IP):</strong> the CPU uses <code>IP</code> to know where the next instruction is. Jumps and calls change IP.</li>
+            <li><strong>Stack pointer (SP):</strong> the stack is RAM used for temporary saves. <code>PUSH</code> stores a value and moves SP down; <code>POP</code> restores it and moves SP up.</li>
+          </ul>
+          <pre>; Pointer example: print the string at "msg"
+MOV BX, msg      ; BX now holds the ADDRESS of msg (a pointer)
+MOV AX, 0x0001   ; syscall: print NUL-terminated string at BX
+INT 0x80
+
+; Little-endian example
+DW 0x1234        ; bytes in memory: 34 12</pre>
+          <p>The CRT is a separate simulated device, not a block of RAM. You talk to it through BIOS calls such as <code>INT 0x10</code> and <code>INT 0x80</code>.</p>
+        </article>
+
+        <article class="doc-card content-card" id="bits">
+          <h2>8-bit vs 16-bit: what changes?</h2>
+          <p>A bit is one on/off value. Eight bits make a byte, which can hold 0–255. Sixteen bits hold 0–65535. PC-16 has both sizes, and the <strong>destination register decides the width</strong> of most operations.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>16-bit register</th><th>Low 8 bits</th><th>High 8 bits</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>AX</code></td><td><code>AL</code></td><td><code>AH</code></td><td>If <code>AX = 0x1234</code>, then <code>AL = 0x34</code> and <code>AH = 0x12</code>.</td></tr>
+              <tr><td><code>BX</code></td><td><code>BL</code></td><td><code>BH</code></td><td>Often used as a pointer or string address.</td></tr>
+              <tr><td><code>CX</code></td><td><code>CL</code></td><td><code>CH</code></td><td>Often used as a counter.</td></tr>
+              <tr><td><code>DX</code></td><td><code>DL</code></td><td><code>DH</code></td><td>Used with I/O and disk calls.</td></tr>
+            </tbody>
+          </table></div>
+          <p>The index registers <code>SI</code>, <code>DI</code>, <code>BP</code> and <code>SP</code> are 16-bit. <code>SP</code> is the stack pointer: it moves when you <code>PUSH</code> or <code>POP</code>.</p>
+          <pre>; 16-bit addition: add the whole AX register
+MOV AX, 0x0100
+ADD AX, 0x0001       ; AX = 0x0101
+
+; 8-bit addition: only the low byte changes
+MOV AL, 0xFF
+ADD AL, 0x01         ; AL = 0x00, carry flag set</pre>
+          <div class="callout warn"><strong>Memory warning:</strong> stores to memory always write 16 bits. <code>MOV [0x1234], AL</code> writes the low byte and zeroes the next byte. Prefer <code>MOV [0x1234], AX</code> unless you intentionally want that behavior.</div>
+          <p>Numbers can be written as <code>0x1F</code> (hex), <code>0b1010</code> (binary), <code>31</code> (decimal) or <code>'A'</code> (character code). Hex is most common because one hex digit is exactly four bits.</p>
+        </article>
+
+        <article class="doc-card content-card" id="assembly">
+          <h2>Writing assembly: the tiny language</h2>
+          <p>Assembly is just short human-readable names for machine instructions. The assembler turns your text into bytes. Every instruction becomes exactly <strong>four bytes</strong>, which is why the disassembler can walk memory four bytes at a time.</p>
+          <h3>Line shape</h3>
+          <pre>label:    INSTRUCTION   operands      ; comment</pre>
+          <p>Labels are names for addresses. Comments begin with <code>;</code>. Instructions and register names are case-insensitive. A label at the start of a line does not become a byte by itself.</p>
+          <h3>Directives: instructions to the assembler, not the CPU</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Directive</th><th>Meaning</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>ORG addr</code></td><td>Set the origin address for following bytes.</td><td><code>ORG 0x7C00</code></td></tr>
+              <tr><td><code>NAME EQU value</code></td><td>Give a value a name.</td><td><code>VIDEO EQU 0x10</code></td></tr>
+              <tr><td><code>DB a,b,"text"</code></td><td>Emit raw bytes. Strings are emitted character by character.</td><td><code>DB "HI",13,10,0</code></td></tr>
+              <tr><td><code>DW value</code></td><td>Emit a 16-bit little-endian value.</td><td><code>DW 0xAA55</code></td></tr>
+              <tr><td><code>RESB n</code></td><td>Reserve n bytes without emitting code.</td><td><code>lineBuf: RESB 80</code></td></tr>
+              <tr><td><code>PAD offset, fill</code></td><td>Fill with bytes up to an offset relative to ORG.</td><td><code>PAD 510, 0</code></td></tr>
+            </tbody>
+          </table></div>
+          <h3>Addressing forms</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Form</th><th>Example</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td>Register</td><td><code>ADD AX, BX</code></td><td>Use the value inside BX.</td></tr>
+              <tr><td>Immediate</td><td><code>MOV AX, 0x1234</code></td><td>Use the number directly.</td></tr>
+              <tr><td>Direct address</td><td><code>MOV AX, [0x9000]</code></td><td>Read the 16-bit value stored at that address.</td></tr>
+              <tr><td>Register address</td><td><code>MOV AL, [SI]</code></td><td>Use SI as a pointer. Great for loops over strings.</td></tr>
+              <tr><td>Label address</td><td><code>LEA BX, msg</code></td><td>Put the address of <code>msg</code> into BX.</td></tr>
+            </tbody>
+          </table></div>
+          <pre>ORG 0x7C00
+start:
+  MOV AX, 0x0100       ; AH=1: clear the screen
+  INT 0x10
+  MOV BX, msg          ; BX points at the string
+  MOV AX, 0x0001       ; syscall 1: print string at BX
+  INT 0x80
+  HLT
+
+msg: DB "HELLO WORLD", 13, 10, 0
+PAD 510, 0             ; fill the boot sector up to byte 510
+DW 0xAA55              ; boot signature, emitted as 55 AA</pre>
+          <div class="callout tip"><strong>Why the trailing zero?</strong> Many BIOS string calls print until they meet a byte equal to 0. That is called NUL termination.</div>
+
+          <h3>Registers: the CPU’s tiny pockets</h3>
+          <p>Registers are tiny storage locations inside the CPU. They are much faster than RAM, but there are only a few of them.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Register</th><th>Common job</th></tr></thead>
+            <tbody>
+              <tr><td><code>AX</code></td><td>General work value; also used for BIOS/syscall function numbers.</td></tr>
+              <tr><td><code>BX</code></td><td>Often points to data (like a string address).</td></tr>
+              <tr><td><code>CX</code></td><td>Counter (loops, counts).</td></tr>
+              <tr><td><code>DX</code></td><td>Extra data; disk calls use it for sector count.</td></tr>
+              <tr><td><code>SI / DI</code></td><td>Source/destination index pointers for strings/memory.</td></tr>
+              <tr><td><code>BP</code></td><td>Base pointer (handy for stable pointers).</td></tr>
+              <tr><td><code>SP</code></td><td>Stack pointer (top of stack).</td></tr>
+              <tr><td><code>IP</code></td><td>Instruction pointer (next instruction address).</td></tr>
+              <tr><td><code>FLAGS</code></td><td>Status bits like ZF/CF/SF/OF/IF set by comparisons and math.</td></tr>
+            </tbody>
+          </table></div>
+
+          <h3>Common assembly patterns</h3>
+          <pre>; Compare then branch
+CMP AL, 'h'
+JE  do_help        ; jump if equal (ZF=1)
+
+; Call a subroutine and return
+CALL printStr
+...
+printStr:
+  ; ... do work ...
+  RET
+
+; Save/restore registers with the stack
+PUSH AX
+; use AX for something else
+POP AX</pre>
+          <div class="callout"><strong>How instructions are encoded here:</strong> PC-16 uses fixed 4-byte instructions: <code>[opcode, operand1, operand2, operand3]</code>. This is simpler than real x86 and makes disassembly easy.</div>
+        </article>
+
+        <article class="doc-card content-card" id="opcodes">
+          <h2>Instruction and opcode reference</h2>
+          <p>An <strong>opcode</strong> is the numeric byte that tells the CPU which operation to perform. The assembler lets you write <code>ADD</code>; the CPU sees <code>0x10</code> or <code>0x11</code> depending on the operand form. The extra bytes are the operands. Unused operand bytes are zero.</p>
+          <h3>Move and address</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Assembly form</th><th>Opcode</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>MOV reg, imm</code></td><td><code>0x02</code></td><td>Put a 16-bit number in a register.</td></tr>
+              <tr><td><code>MOV reg, reg</code></td><td><code>0x03</code></td><td>Copy one register into another.</td></tr>
+              <tr><td><code>MOV reg, [addr]</code></td><td><code>0x04</code></td><td>Load from a fixed address.</td></tr>
+              <tr><td><code>MOV [addr], reg</code></td><td><code>0x05</code></td><td>Store to a fixed address (writes 16 bits).</td></tr>
+              <tr><td><code>MOV reg, [reg]</code></td><td><code>0x06</code></td><td>Load using a register as a pointer.</td></tr>
+              <tr><td><code>MOV [reg], reg</code></td><td><code>0x07</code></td><td>Store using a register as a pointer.</td></tr>
+              <tr><td><code>LEA reg, label</code></td><td><code>0x08</code></td><td>Load an address, not the data at that address.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Arithmetic and logic</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Assembly form</th><th>Opcode</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>ADD reg, imm</code> / <code>ADD reg, reg</code></td><td><code>0x10</code> / <code>0x11</code></td><td>Addition.</td></tr>
+              <tr><td><code>ADC reg, reg</code></td><td><code>0x12</code></td><td>Add with carry.</td></tr>
+              <tr><td><code>SUB reg, imm</code> / <code>SUB reg, reg</code></td><td><code>0x13</code> / <code>0x14</code></td><td>Subtraction.</td></tr>
+              <tr><td><code>SBB reg, reg</code></td><td><code>0x15</code></td><td>Subtract with borrow.</td></tr>
+              <tr><td><code>CMP reg, imm</code> / <code>CMP reg, reg</code></td><td><code>0x16</code> / <code>0x17</code></td><td>Compare by subtracting, but do not store the result.</td></tr>
+              <tr><td><code>INC reg</code> / <code>DEC reg</code></td><td><code>0x18</code> / <code>0x19</code></td><td>Add 1 / subtract 1.</td></tr>
+              <tr><td><code>AND reg, imm</code> / <code>AND reg, reg</code></td><td><code>0x1A</code> / <code>0x1B</code></td><td>Bitwise AND.</td></tr>
+              <tr><td><code>OR reg, imm</code> / <code>OR reg, reg</code></td><td><code>0x1C</code> / <code>0x1D</code></td><td>Bitwise OR.</td></tr>
+              <tr><td><code>XOR reg, imm</code> / <code>XOR reg, reg</code></td><td><code>0x1E</code> / <code>0x1F</code></td><td>Bitwise XOR.</td></tr>
+              <tr><td><code>NOT reg</code> / <code>NEG reg</code></td><td><code>0x20</code> / <code>0x21</code></td><td>Invert bits / two's complement negation.</td></tr>
+              <tr><td><code>TEST reg, reg</code></td><td><code>0x22</code></td><td>AND for flags only; result is discarded.</td></tr>
+              <tr><td><code>SHL reg, n</code> / <code>SHR reg, n</code></td><td><code>0x23</code> / <code>0x24</code></td><td>Shift left / right by n bits.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Branches and subroutines</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Assembly</th><th>Opcode</th><th>Jumps when...</th></tr></thead>
+            <tbody>
+              <tr><td><code>JMP</code></td><td><code>0x30</code></td><td>Always.</td></tr>
+              <tr><td><code>JE</code></td><td><code>0x31</code></td><td>Zero flag is set (equal).</td></tr>
+              <tr><td><code>JNE</code></td><td><code>0x32</code></td><td>Zero flag is clear (not equal).</td></tr>
+              <tr><td><code>JG</code></td><td><code>0x33</code></td><td>Greater than, signed.</td></tr>
+              <tr><td><code>JL</code></td><td><code>0x34</code></td><td>Less than, signed.</td></tr>
+              <tr><td><code>JC</code></td><td><code>0x35</code></td><td>Carry flag is set.</td></tr>
+              <tr><td><code>JNC</code></td><td><code>0x36</code></td><td>Carry flag is clear.</td></tr>
+              <tr><td><code>JO</code> / <code>JNO</code></td><td><code>0x37</code> / <code>0x38</code></td><td>Overflow set / clear.</td></tr>
+              <tr><td><code>LOOP label</code></td><td><code>0x39</code></td><td>Decrements CX and jumps while CX is not zero.</td></tr>
+              <tr><td><code>CALL label</code> / <code>RET</code></td><td><code>0x40</code> / <code>0x41</code></td><td>Call a subroutine / return from it.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Stack, interrupts and devices</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Assembly</th><th>Opcode</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>PUSH reg</code> / <code>POP reg</code></td><td><code>0x42</code> / <code>0x43</code></td><td>Save / restore a 16-bit value on the stack.</td></tr>
+              <tr><td><code>PUSHF</code> / <code>POPF</code></td><td><code>0x44</code> / <code>0x45</code></td><td>Save / restore flags. The CPU decodes these, but the editor has no assembly mnemonic for them.</td></tr>
+              <tr><td><code>IN reg, port</code> / <code>OUT port, reg</code></td><td><code>0x50</code> / <code>0x51</code></td><td>Read / write a hardware port.</td></tr>
+              <tr><td><code>INT vec</code> / <code>IRET</code></td><td><code>0x60</code> / <code>0x61</code></td><td>Call a BIOS interrupt / return from it.</td></tr>
+              <tr><td><code>STI</code> / <code>CLI</code></td><td><code>0x62</code> / <code>0x63</code></td><td>Enable / disable interrupt flag.</td></tr>
+              <tr><td><code>LODSB</code> / <code>STOSB</code> / <code>MOVSB</code></td><td><code>0x70</code> / <code>0x71</code> / <code>0x72</code></td><td>String helpers using SI and DI.</td></tr>
+              <tr><td><code>NOP</code> / <code>HLT</code></td><td><code>0x00</code> / <code>0x01</code></td><td>Do nothing / stop the CPU.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout"><strong>Flags:</strong> <code>ZF</code> means the result was zero, <code>CF</code> means carry or borrow, <code>SF</code> is the sign bit, <code>OF</code> is signed overflow, and <code>IF</code> controls whether IRQs are accepted.</div>
+        </article>
+
+        <article class="doc-card content-card" id="interrupts">
+          <h2>Interrupts, BIOS, and the startup handoff</h2>
+          <p>An <strong>interrupt</strong> is a controlled “pause and handle this” signal. When an interrupt happens, the CPU saves where it was, jumps to a handler address, runs the handler, then returns.</p>
+          <h3>Three kinds you’ll see</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Kind</th><th>Example</th><th>What it’s for</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Software interrupt</strong></td><td><code>INT 0x10</code>, <code>INT 0x80</code></td><td>Your program asks BIOS/OS service for help.</td></tr>
+              <tr><td><strong>Hardware interrupt (IRQ)</strong></td><td>Timer IRQ0, Keyboard IRQ1</td><td>A device needs attention (tick happened, key pressed).</td></tr>
+              <tr><td><strong>Exception/fault</strong></td><td>Divide error, invalid opcode</td><td>The CPU hit a problem. (PC-16 handles a few basics.)</td></tr>
+            </tbody>
+          </table></div>
+          <h3>How an interrupt finds its handler</h3>
+          <p>The <strong>Interrupt Vector Table (IVT)</strong> sits at low memory. Each entry tells the CPU where the handler lives. In PC-16, BIOS installs vectors so <code>INT 0x10</code> jumps to the video handler, <code>INT 0x13</code> to disk, and so on.</p>
+          <pre>Program runs
+  -> INT 0x10
+     -> CPU saves return address/flags
+     -> CPU jumps to BIOS video handler
+     -> handler does the work
+     -> IRET returns to your program</pre>
+          <h3>Where BIOS/firmware fits in boot</h3>
+          <p>When the machine resets, firmware/BIOS is the first code in control. It sets up basic services, looks for a bootable disk (signature <code>55 AA</code>), loads sector 0 to <code>0x7C00</code>, and jumps there. From that point, your bootloader is in charge.</p>
+          <div class="callout"><strong>BIOS vs OS:</strong> BIOS is the built-in starter/helper layer. The OS (or your bare-metal program) is what you load and run. On this simulator, the tiny shell/kernel acts like a mini OS.</div>
+        </article>
+
+        <article class="doc-card content-card" id="bios">
+          <h2>BIOS services table (what you can call)</h2>
+          <p>BIOS is code that already exists when your program starts. Instead of controlling the screen or disk directly, you ask BIOS to do it with <code>INT</code>.</p>
+          <h3>Video — <code>INT 0x10</code></h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>AH</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><code>0</code></td><td>Set text or graphics mode from AL.</td></tr>
+              <tr><td><code>1</code></td><td>Clear the screen.</td></tr>
+              <tr><td><code>0x0E</code></td><td>Print one character from AL.</td></tr>
+              <tr><td><code>0x0C</code> / <code>0x0D</code> / <code>0x11</code></td><td>Draw pixel / line / rectangle in graphics mode.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Disk — <code>INT 0x13</code></h3>
+          <p>Set <code>AH=2</code> to read or <code>AH=3</code> to write. <code>AL</code> holds the drive, <code>BX</code> the RAM destination, <code>CX</code> the LBA sector number, and <code>DX</code> the number of sectors. On return, <code>CF</code> is set if the read or write failed.</p>
+          <pre>MOV AX, 0x0200       ; AH=2 read, AL=0 drive 0
+MOV BX, 0x7E00       ; put the sector here
+MOV CX, 1            ; LBA 1
+MOV DX, 2            ; 2 sectors
+INT 0x13
+JC fail</pre>
+          <h3>Boot and interrupts</h3>
+          <p><code>INT 0x19</code> performs a boot from the selected disk. IRQ 0 (<code>INT 0x08</code>) is the timer; IRQ 1 (<code>INT 0x09</code>) is the keyboard. The programmable interrupt controller decides which one gets through.</p>
+          <h3>Teaching syscalls — <code>INT 0x80</code></h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>AX low byte</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>1</code></td><td>Print a NUL-terminated string. BX points to it.</td></tr>
+              <tr><td><code>2</code></td><td>Print one character from BL.</td></tr>
+              <tr><td><code>3</code></td><td>Read one character into AL.</td></tr>
+              <tr><td><code>9</code></td><td>Read a whole line into BX, with echo and Backspace.</td></tr>
+              <tr><td><code>4</code></td><td>Do nothing; return 0 in AL.</td></tr>
+              <tr><td><code>5</code></td><td>Shut down / halt.</td></tr>
+              <tr><td><code>6</code></td><td>Return timer ticks in AL.</td></tr>
+              <tr><td><code>7</code></td><td>Clear the screen.</td></tr>
+              <tr><td><code>8</code></td><td>Sleep for BX ticks.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Ports you may meet</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Port</th><th>Device</th></tr></thead>
+            <tbody>
+              <tr><td><code>0x60</code></td><td>Keyboard byte.</td></tr>
+              <tr><td><code>0x20</code> / <code>0x21</code></td><td>Interrupt acknowledge / PIC mask.</td></tr>
+              <tr><td><code>0x40</code> / <code>0x41</code></td><td>Timer divider low / high byte.</td></tr>
+              <tr><td><code>0xFE</code></td><td>Reboot. Writing here restarts from the selected drive.</td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+        <article class="doc-card content-card" id="disassembly">
+          <h2>Disassembly and stepping: watching instructions happen</h2>
+          <p>Assembly is readable to humans. Machine code is bytes. <strong>Disassembly</strong> turns those bytes back into readable instruction names. In the debug area, the panel called <em>DISASSEMBLY @ IP + LOG</em> shows the next nine 4-byte slots.</p>
+          <p>The line with a <code>*</code> is the current instruction at <code>IP</code>, the instruction pointer. Each line shows the address, the four raw bytes, and the decoded mnemonic.</p>
+          <pre>* 7C02  02 00 00 01  MOV ri
+  7C06  60 10 00 00  INT
+  7C0A  02 01 0E 7C  MOV ri</pre>
+          <p>Use <code>STEP INST</code> to execute exactly one instruction, then look at:</p>
+          <ul>
+            <li><code>IP</code> — where the next instruction comes from.</li>
+            <li>Registers — what changed.</li>
+            <li>Flags — ZF, CF, SF, OF, IF.</li>
+            <li>The board view — which wires lit up.</li>
+          </ul>
+          <p>You can also set a breakpoint. Two small controls are added to the first toolbar: type an address such as <code>0x7C06</code>, press <code>ADD BP</code>, then run. <code>CLR BP</code> removes breakpoints.</p>
+          <div class="callout warn"><strong>Why disassembly can look odd:</strong> it assumes instructions are aligned in 4-byte slots. If the CPU lands on data bytes, it will decode them as a strange instruction. Keep data after <code>HLT</code> or jump over it.</div>
+        </article>
+
+        <article class="doc-card content-card" id="views">
+          <h2>The four views: zooming in and out</h2>
+          <p>The big canvas on the left is like a microscope with four lenses. Use the buttons <code>BOARD</code>, <code>GATES</code>, <code>CELLS</code> and <code>CIRCUIT</code>.</p>
+          <h3>BOARD — the whole machine</h3>
+          <p>Shows blocks such as CPU, ALU, BIOS ROM, register file, cache, RAM, PIC, keyboard, VGA, floppy, HDD and system bus. Wires animate when signals change. Click a block to open its gates.</p>
+          <h3>GATES — the logic inside one block</h3>
+          <p>Shows AND, OR, XOR, NOT and buffer gates with live input and output values. Click a gate to probe its output net in the <em>PROBE / GATE EVENTS</em> panel.</p>
+          <h3>CELLS — one byte as eight memory bits</h3>
+          <p>Shows eight D-style flip-flop bitcells for the byte at the address typed in the <code>cellAddr</code> box. Labels such as <code>CE</code>, <code>WE</code>, <code>OE</code>, <code>D</code>, <code>Q</code> and <code>/Q</code> are the control and data pins.</p>
+          <h3>CIRCUIT — the ALU bit-slice and CPU datapath</h3>
+          <p>The default ALU view shows one bit of addition: A, B, carry in, XOR gates, carry generation, multiplexers and the result. Use <code>BIT</code> to inspect bits 0–15 and watch ripple carry move from one slice to the next. Switch to <code>CPU</code> to see the register and datapath sampling.</p>
+          <div class="callout tip"><strong>Try this:</strong> boot BIG OS, click <code>CIRCUIT → ALU</code>, then type <code>calc 12 34</code>. The result <code>46</code> appears on the CRT while the selected bit slice shows the actual carry logic.</div>
+        </article>
+
+        <article class="doc-card content-card" id="memory">
+          <h2>How to inspect RAM and memory</h2>
+          <p>There is no single “memory viewer” window because different questions need different tools. Use all four together:</p>
+          <ol>
+            <li><strong>One byte as bits:</strong> choose <code>CELLS</code>, type an address such as <code>0x7C00</code>, and read the eight bitcells.</li>
+            <li><strong>Registers and stack:</strong> read the <em>REGISTERS / FLAGS</em> panel. <code>SP</code> shows where the stack currently sits.</li>
+            <li><strong>Disk contents:</strong> choose a <code>DRIVE</code>, enter a <code>SECTOR</code>, and read the 512-byte hex view.</li>
+            <li><strong>Access pattern:</strong> the <em>MEMORY ACCESS HEATMAP</em> shows which 1 KB buckets are being touched most.</li>
+          </ol>
+          <p>The metrics strip also shows hits and misses for the small simulated cache, read/write counts and current bus width. If you change <code>BUS</code> between 16-bit and 8-bit, the numbers are teaching aids rather than a full timing model.</p>
+          <p>To see memory change while the machine runs, pause or step one instruction and compare the byte at an address before and after a <code>MOV [addr], reg</code>.</p>
+        </article>
+
+        <article class="doc-card content-card" id="boot">
+          <h2>Booting: floppy, hard disk and the full chain</h2>
+          <p>Booting is just a chain of small programs loading bigger ones. PC-16 lets you run the whole story or take a shortcut.</p>
+          <h3>The full boot chain</h3>
+          <div class="steps">
+            <div class="step"><h4>Power on / reset</h4><p>The CPU reads the reset vector and BIOS installs the interrupt table.</p></div>
+            <div class="step"><h4>Disk sector 0</h4><p>BIOS checks bytes 510 and 511 for the signature <code>55 AA</code>, then copies 512 bytes to <code>0x7C00</code> and jumps there.</p></div>
+            <div class="step"><h4>Stage 1 at 0x7C00</h4><p>Prints a short message and uses <code>INT 0x13</code> to load LBA 1 into <code>0x7E00</code>.</p></div>
+            <div class="step"><h4>Stage 2 at 0x7E00</h4><p>Loads eight kernel sectors from LBA 2–9 into <code>0x8000</code>, sets the stack, enables interrupts and jumps.</p></div>
+            <div class="step"><h4>Kernel at 0x8000</h4><p>The shell appears and starts reading commands from the keyboard.</p></div>
+          </div>
+          <h3>The buttons, translated</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Button</th><th>What it really does</th></tr></thead>
+            <tbody>
+              <tr><td><code>MINIMAL BOOT</code></td><td>Installs and runs the tiny built-in demo immediately. Best fallback.</td></tr>
+              <tr><td><code>BOOT SHELL OS</code></td><td>Writes the disk images, but loads the built-in kernel directly at <code>0x8000</code> for speed.</td></tr>
+              <tr><td><code>RESTORE SHELL OS</code></td><td>Reinstalls and directly boots the original teaching shell.</td></tr>
+              <tr><td><code>BOOT BIG OS</code></td><td>Assembles the deluxe shell, checks it is under 1024 bytes, then boots through stage 1 → stage 2 → kernel.</td></tr>
+              <tr><td><code>ASSEMBLE</code></td><td>Only translates the editor text into bytes and shows a listing or error.</td></tr>
+              <tr><td><code>ASM + BOOT</code></td><td>Assembles a boot sector at <code>ORG 0x7C00</code>, writes it to floppy LBA 0 and boots it.</td></tr>
+              <tr><td><code>WRITE KERNEL -&gt; FLOPPY + BOOT</code></td><td>Assembles the editor as a kernel at <code>ORG 0x8000</code>, installs the full chain and boots it.</td></tr>
+              <tr><td><code>WRITE FLOPPY</code> / <code>WRITE HDD</code></td><td>Writes the editor bytes to the chosen drive at the <code>SECTOR</code> number.</td></tr>
+              <tr><td><code>BOOT FLOPPY</code> / <code>BOOT HDD</code></td><td>Boots from drive 0 or drive 1. Requires a valid <code>55 AA</code> signature at LBA 0.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Boot a custom program from floppy or HDD</h3>
+          <ol>
+            <li>Choose a boot source such as <code>TINY HELLO BOOT</code> or write your own.</li>
+            <li>Make sure it begins with <code>ORG 0x7C00</code>.</li>
+            <li>End it with <code>PAD 510, 0</code> and <code>DW 0xAA55</code>.</li>
+            <li>Set <code>SECTOR</code> to <code>0</code>.</li>
+            <li>Press <code>WRITE FLOPPY</code> or <code>WRITE HDD</code>.</li>
+            <li>Press the matching <code>BOOT FLOPPY</code> or <code>BOOT HDD</code> button.</li>
+          </ol>
+          <div class="callout warn"><strong>Common mix-up:</strong> the <code>DRIVE</code> dropdown only chooses which disk the hex viewer shows. It does not choose the boot device. Use <code>BOOT FLOPPY</code> or <code>BOOT HDD</code> for that.</div>
+          <p>When you boot BIG OS, both drives receive the same layout: LBA 0 = stage 1, LBA 1 = stage 2, LBA 2–9 = kernel. That is why either boot button can start it.</p>
+        </article>
+
+        <article class="doc-card content-card" id="baremetal">
+          <h2>Mini bare-metal tutorial: your first boot sector</h2>
+          <p><strong>Bare metal</strong> means your code runs directly on the machine, with no operating system underneath it. On PC-16, that is exactly what a boot sector is.</p>
+          <div class="callout tip"><strong>What you’ll build:</strong> a tiny program that boots, clears the screen, prints a message, waits for a key, then reboots. It uses BIOS services, so it’s simple but still “real” boot code.</div>
+
+          <h3>Step 1 — The smallest bootable program</h3>
+          <p>Paste this into the Source Assembly editor, press <code>ASSEMBLE</code>, then <code>ASM + BOOT</code>.</p>
+          <pre>ORG 0x7C00            ; boot sector is loaded here
+
+start:
+  MOV AX, 0x0100      ; AH=1: clear screen
+  INT 0x10            ; BIOS video service
+
+  MOV BX, msg         ; BX = address of our text
+  MOV AX, 0x0001      ; syscall 1: print NUL-terminated string at BX
+  INT 0x80
+
+  MOV AX, 0x0003      ; syscall 3: wait for a key, return it in AL
+  INT 0x80
+
+  MOV AL, 0
+  OUT 0xFE, AL        ; write to reboot port
+
+hang:
+  HLT
+  JMP hang
+
+msg: DB "Hello from bare metal!", 13, 10, "Press any key to reboot...", 13, 10, 0
+
+PAD 510, 0            ; fill to byte 510
+DW 0xAA55             ; boot signature (55 AA on disk)</pre>
+
+          <h3>Step 2 — What each part means</h3>
+          <ul>
+            <li><code>ORG 0x7C00</code>: tells the assembler “this code will live at 0x7C00”, so label addresses are correct.</li>
+            <li><code>INT 0x10</code> / <code>INT 0x80</code>: software interrupts. Your program asks BIOS to do screen/keyboard work.</li>
+            <li><code>msg: DB ... , 0</code>: raw bytes in memory. The final <code>0</code> marks the end of the string.</li>
+            <li><code>PAD 510, 0</code> + <code>DW 0xAA55</code>: makes a valid 512-byte boot sector. BIOS checks the last two bytes.</li>
+          </ul>
+
+          <h3>Step 3 — Watch it like a computer scientist</h3>
+          <ol>
+            <li>After boot, press <code>PAUSE</code> and then <code>STEP INST</code>.</li>
+            <li>Watch <code>IP</code> move through your instructions in the disassembly panel.</li>
+            <li>Switch to <code>CELLS</code> and inspect <code>0x7C00</code> to see the first instruction byte.</li>
+            <li>Look at <code>0x7DFE</code> area in the disk hex (sector 0) to confirm the <code>55 AA</code> signature.</li>
+          </ol>
+
+          <h3>Step 4 — Make it your own</h3>
+          <p>Try one change at a time:</p>
+          <ul>
+            <li>Change the message text.</li>
+            <li>Print a second line by calling syscall 1 again with another label.</li>
+            <li>Replace the reboot with <code>HLT</code> to stop forever.</li>
+            <li>Write it to HDD: set sector to <code>0</code>, click <code>WRITE HDD</code>, then <code>BOOT HDD</code>.</li>
+          </ul>
+          <div class="callout warn"><strong>If it doesn’t boot:</strong> make sure you used <code>ORG 0x7C00</code>, ended with <code>DW 0xAA55</code>, and booted from the same disk you wrote. Use <code>MINIMAL BOOT</code> to recover.</div>
+        </article>
+
+        <article class="doc-card content-card" id="commands">
+          <h2>Commands to try in the shells</h2>
+          <p>Click the CRT keyboard box first, then type a command and press Enter.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Shell</th><th>Commands</th><th>Fun thing to try</th></tr></thead>
+            <tbody>
+              <tr><td>MINIMAL BOOT</td><td>Single keys: <code>H</code> = help, <code>C</code> = clear, <code>T</code> = tick, <code>R</code> = reboot</td><td>Press <code>STEP INST</code> to watch it read one key at a time.</td></tr>
+              <tr><td>BOOT SHELL OS</td><td><code>help</code>, <code>ls</code>, <code>cat</code>, <code>echo</code>, <code>clear</code>, <code>ps</code>, <code>time</code>, <code>hello</code>, <code>reboot</code></td><td>Try <code>echo hi</code>; the argument survives because the matcher stops at the space.</td></tr>
+              <tr><td>BOOT BIG OS</td><td><code>help</code>, <code>echo</code>, <code>clear</code>, <code>time</code>, <code>ver</code>, <code>calc</code>, <code>hello</code>, <code>reboot</code></td><td><code>calc 12 34</code> prints <code>46</code> and uses the live gate ALU.</td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+        <article class="doc-card content-card" id="lessons">
+          <h2>Your first afternoon with PC-16</h2>
+          <p>Do these in order. Each one adds one idea.</p>
+          <div class="steps">
+            <div class="step"><h4>Run the tiny machine</h4><p>Press <code>MINIMAL BOOT</code>, then <code>RUN</code>. Type <code>H</code> and watch the CRT answer.</p></div>
+            <div class="step"><h4>Freeze time</h4><p>Press <code>PAUSE</code>, then <code>STEP INST</code> several times. Follow the <code>*</code> line in the disassembly panel.</p></div>
+            <div class="step"><h4>Change a number</h4><p>Open the source editor, find an immediate value, change it, press <code>ASSEMBLE</code>, then <code>ASM + BOOT</code>.</p></div>
+            <div class="step"><h4>See a gate change</h4><p>While stopped, click <code>GATES</code>. Press <code>STEP INST</code> and watch AND/OR/XOR outputs flip.</p></div>
+            <div class="step"><h4>See a bit become a byte</h4><p>Switch to <code>CELLS</code>, enter <code>0x7C00</code>, and compare the eight bitcells with the first byte in the hex view.</p></div>
+            <div class="step"><h4>Boot a bigger OS</h4><p>Press <code>BOOT BIG OS</code>. Try <code>ver</code>, <code>echo hi there</code> and <code>calc 12 34</code>.</p></div>
+            <div class="step"><h4>Watch the ALU add</h4><p>Choose <code>CIRCUIT → ALU</code>, set <code>BIT</code> to 0, then run <code>calc 12 34</code> again. Try bit 1 and bit 2.</p></div>
+            <div class="step"><h4>Boot from a disk</h4><p>Select <code>TINY HELLO BOOT</code>, press <code>WRITE HDD</code> at sector 0, then <code>BOOT HDD</code>.</p></div>
+          </div>
+        </article>
+
+        <article class="doc-card content-card" id="troubleshoot">
+          <h2>When something looks broken</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>What you see</th><th>Likely cause</th><th>Try this</th></tr></thead>
+            <tbody>
+              <tr><td><code>NO VALID 55 AA SIGNATURE</code></td><td>Sector 0 is not bootable.</td><td>Use <code>MINIMAL BOOT</code>, or add <code>PAD 510,0</code> and <code>DW 0xAA55</code>.</td></tr>
+              <tr><td><code>ILLEGAL OPCODE</code></td><td>Wrong <code>ORG</code>, or the CPU jumped into data.</td><td>Boot programs need <code>ORG 0x7C00</code>; kernels need <code>ORG 0x8000</code>.</td></tr>
+              <tr><td><code>JUMPED INTO INTERRUPT TABLE</code></td><td>A jump or call target was too small.</td><td>Check labels and the <code>ORG</code> line.</td></tr>
+              <tr><td><code>unknown command</code></td><td>Spelling mismatch.</td><td>Type <code>help</code> to see the exact list for that shell.</td></tr>
+              <tr><td>Keyboard seems dead</td><td>Focus is in another control.</td><td>Click the CRT keyboard input box first.</td></tr>
+              <tr><td>Old version after editing</td><td>Browser cached the page.</td><td>Hard reload with <code>Ctrl+F5</code> or <code>Ctrl+Shift+R</code>.</td></tr>
+              <tr><td><code>BIG OS TOO BIG</code></td><td>Assembled BIG OS exceeded 1024 bytes.</td><td>Shorten strings or code in <code>SRC_BIGOS</code>.</td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+        <article class="doc-card content-card" id="console">
+          <h2>Advanced: console helpers</h2>
+          <p>These are not required for learning, but they are handy when you are curious or debugging a lesson.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Console command</th><th>What it shows</th></tr></thead>
+            <tbody>
+              <tr><td><code>bigOsState()</code></td><td>BIG OS version, patch marker, assembled size and labels.</td></tr>
+              <tr><td><code>bootCmdDiag()</code></td><td>Line buffer, reboot count, recent screen rows and boot log.</td></tr>
+              <tr><td><code>dumpSimulatorDiagnostics()</code></td><td>Deep diagnostic snapshot including assembly results and recent CPU events.</td></tr>
+              <tr><td><code>window.keyState()</code></td><td>Keyboard focus and buffered key state.</td></tr>
+              <tr><td><code>SIM_DEBUG = true</code></td><td>Enables extra console logging. It does not change the simulated machine.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout tip"><strong>Remember:</strong> PC-16 is simplified on purpose. It teaches the shape of a computer—gates, bytes, instructions, interrupts, bootstrapping—without the full complexity of a real 8086 or modern PC.</div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <div class="footer-section">
+      <h4>About</h4>
+      <p>PhD Researcher at IIT Guwahati, specializing in AI and Computer Vision. Passionate about pushing the boundaries of technology and innovation.</p>
+    </div>
+    <div class="footer-section">
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="https://abhaskumarsinha.github.io/">Home</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="./projects.html">Projects</a></li>
+        <li><a href="./pokemon.html">More Pokémons</a></li>
+        <li><a href="./contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-section">
+      <h4>Connect</h4>
+      <p>Feel free to reach out for collaborations or just a friendly chat.</p>
+      <div class="footer-social">
+        <a href="https://github.com/abhaskumarsinha" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.11.79-.25.79-.56v-2.01c-3.2.7-3.88-1.54-3.88-1.54-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+        <a href="https://www.linkedin.com/in/abhas-kumar-sinha/" target="_blank" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .78 0 1.75v20.5c0 .97.79 1.75 1.77 1.75h20.45c.98 0 1.78-.78 1.78-1.75C24 .78 23.2 0 22.22 0z"/></svg></a>
+        <a href="mailto:abhaskumarsinha@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2V4zm2 2v.5l8 5.5 8-5.5V6H4zm0 2.8V18h16V8.8l-8 5.5-8-5.5z"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>&copy; 2025 Abhas Kumar Sinha. All rights reserved. Built with 💻 and ❤️</p></div>
+</footer>
+<script>
+'use strict';
+const siteNavToggle = document.getElementById('siteNavToggle'), siteNav = document.getElementById('siteNav');
+if(siteNavToggle && siteNav){
+  siteNavToggle.addEventListener('click',()=>{
+    const open=siteNav.classList.toggle('open');
+    siteNavToggle.setAttribute('aria-expanded',open?'true':'false');
+    siteNavToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+  });
+  siteNav.addEventListener('click',e=>{
+    if(e.target && e.target.tagName==='A'){
+      siteNav.classList.remove('open');
+      siteNavToggle.setAttribute('aria-expanded','false');
+      siteNavToggle.setAttribute('aria-label','Open navigation');
+    }
+  });
+}
+</script>
+</body>
+</html>

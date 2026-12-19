@@ -1,0 +1,3745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC-16 Simulator | Learn How Computers Work | Abhas Kumar Sinha</title>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-S28SLBF6SL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-S28SLBF6SL', { page_path: '/pc16.html' });
+</script>
+
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://abhaskumarsinha.github.io/pc16.html">
+
+<meta name="description" content="Build and explore a tiny 16-bit computer in your browser. Write assembly, watch logic gates fire, inspect RAM/ROM, boot from floppy or hard disk, and run a mini operating system — free, no install.">
+<meta name="keywords" content="learn how computers work, computer science for beginners, 16-bit computer simulator, logic gates simulator, assembly language tutorial, BIOS, bootloader, floppy disk, hard disk, memory, operating system, interactive learning, browser simulator, Abhas Kumar Sinha">
+<meta name="author" content="Abhas Kumar Sinha">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="robots" content="index, follow, max-image-preview:large">
+
+<meta property="og:title" content="PC-16 Simulator | Build &amp; Explore a Tiny Computer in Your Browser">
+<meta property="og:description" content="Write assembly, watch logic gates fire, inspect memory, boot from disk, and run a mini OS. A free hands-on way to learn how computers really work.">
+<meta property="og:image" content="https://abhaskumarsinha.github.io/social_media_card.png">
+<meta property="og:image:secure_url" content="https://abhaskumarsinha.github.io/social_media_card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="PC-16 Simulator by Abhas Kumar Sinha — an interactive 16-bit computer you can explore in the browser">
+<meta property="og:url" content="https://abhaskumarsinha.github.io/pc16.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Abhas Kumar Sinha">
+<meta property="og:locale" content="en_US">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PC-16 Simulator | Build &amp; Explore a Tiny Computer in Your Browser">
+<meta name="twitter:description" content="Write assembly, watch logic gates fire, inspect memory, boot from disk, and run a mini OS. Free, browser-based, no install.">
+<meta name="twitter:image" content="https://abhaskumarsinha.github.io/social_media_card.png">
+<meta name="twitter:image:alt" content="PC-16 Simulator by Abhas Kumar Sinha — an interactive 16-bit computer you can explore in the browser">
+<meta name="twitter:site" content="@abhaskrsinha">
+<meta name="twitter:creator" content="@abhaskrsinha">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "PC-16 Gate Board Simulator",
+  "url": "https://abhaskumarsinha.github.io/pc16.html",
+  "image": "https://abhaskumarsinha.github.io/social_media_card.png",
+  "description": "A free browser-based teaching simulator for exploring logic gates, memory, 16-bit assembly, BIOS calls, bootloaders, floppy and hard disks, and a tiny operating system.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "learningResourceType": "Interactive simulation",
+  "keywords": "computer architecture for beginners, logic gates, assembly language, BIOS, bootloader, operating systems, 16-bit simulator",
+  "featureList": [
+    "Gate-level logic board",
+    "16-bit teaching assembler and disassembler",
+    "CRT, keyboard, PIT, PIC, BIOS and disk simulation",
+    "Floppy and hard disk boot chain",
+    "Beginner guide at help16.html"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Abhas Kumar Sinha",
+    "url": "https://abhaskumarsinha.github.io/",
+    "sameAs": [
+      "https://github.com/abhaskumarsinha",
+      "https://www.linkedin.com/in/abhas-kumar-sinha/"
+    ]
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+
+<style>
+  :root{
+    --primary-color:#00f6ff;--secondary-color:#7000ff;--accent-color:#ff0066;
+    --background-color:#0a0a0a;--text-color:#ffffff;
+    --bg:var(--background-color);--cyan:var(--primary-color);--violet:var(--secondary-color);
+    --green:#59ff9d;--amber:#ffbe55;--red:#ff5c7a;--text:var(--text-color);
+    --muted:rgba(255,255,255,.64);--line:rgba(0,246,255,.28);
+    --card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--text);
+    font-family:'Space Grotesk','Segoe UI',Arial,sans-serif;line-height:1.6;
+  }
+  .background-overlay{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,10,10,.5),rgba(10,10,10,.86));
+  }
+  .particles-background{
+    position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(circle at 12% 18%,rgba(0,246,255,.11),transparent 28%),
+      radial-gradient(circle at 88% 12%,rgba(112,0,255,.13),transparent 30%),
+      radial-gradient(circle at 50% 100%,rgba(255,0,102,.07),transparent 42%);
+  }
+  .nav-header{
+    position:fixed;top:0;width:100%;padding:1rem 2rem;z-index:1000;
+    background:rgba(10,10,10,.8);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1200px;margin:0 auto}
+  .logo{font-size:2rem;font-weight:700;background:linear-gradient(45deg,var(--primary-color),var(--secondary-color));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .logo a{text-decoration:none;-webkit-text-fill-color:transparent}
+  nav ul{display:flex;gap:2rem;list-style:none}
+  nav a{color:var(--text);text-decoration:none;font-weight:500;transition:color .3s ease,text-shadow .3s ease}
+  nav a:hover{color:var(--primary-color);text-shadow:0 0 10px rgba(0,246,255,.5)}
+  .nav-toggle{display:none;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;font-size:18px}
+  .site-main{position:relative;z-index:2}
+  .page-hero{
+    min-height:52vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;padding:8rem 2rem 3rem;
+  }
+  .glitch{
+    font-size:clamp(2.5rem,7vw,4rem);font-weight:700;text-transform:uppercase;position:relative;line-height:1.05;
+    text-shadow:.05em 0 0 var(--primary-color),-.05em -.025em 0 var(--secondary-color),-.025em .05em 0 var(--accent-color);
+    animation:glitch 500ms infinite;
+  }
+  @keyframes glitch{
+    0%,14%{text-shadow:.05em 0 0 var(--primary-color),-.05em -.025em 0 var(--secondary-color),-.025em .05em 0 var(--accent-color)}
+    15%,49%{text-shadow:-.05em -.025em 0 var(--primary-color),.025em .025em 0 var(--secondary-color),-.05em -.05em 0 var(--accent-color)}
+    50%,99%{text-shadow:.025em .05em 0 var(--primary-color),.05em 0 0 var(--secondary-color),0 -.05em 0 var(--accent-color)}
+    100%{text-shadow:-.025em 0 0 var(--primary-color),-.025em -.025em 0 var(--secondary-color),-.025em -.05em 0 var(--accent-color)}
+  }
+  .page-subtitle{font-size:1.15rem;color:rgba(255,255,255,.72);margin-top:1rem;max-width:720px}
+  .hero-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1.4rem}
+  .sim-chip{padding:.35rem .85rem;border:1px solid rgba(0,246,255,.35);border-radius:20px;background:rgba(0,246,255,.08);color:var(--primary-color);font-size:.85rem}
+  .page-content{max-width:1400px;margin:0 auto;padding:1rem 2rem 4rem}
+  .content-card{
+    background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:15px;
+    box-shadow:0 0 15px rgba(0,246,255,.1);position:relative;overflow:hidden;
+    transition:transform .3s ease,box-shadow .3s ease;
+  }
+  .content-card:hover{box-shadow:0 0 30px rgba(0,246,255,.22),0 0 50px rgba(112,0,255,.12)}
+  .sim-topbar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:1rem 1.25rem;margin-bottom:1.5rem}
+  .sim-title{font-size:1rem;letter-spacing:.12em;color:var(--primary-color);text-shadow:0 0 10px rgba(0,246,255,.5)}
+  .sim-kicker{color:var(--muted);font-size:.82rem}
+  .spacer{flex:1}
+  .run-state{padding:.3rem .75rem;border-radius:20px;background:rgba(89,255,157,.12);border:1px solid rgba(89,255,157,.35);color:var(--green);font-size:.8rem;font-weight:600}
+  .docs-button{display:inline-flex;align-items:center;justify-content:center;padding:.5rem 1rem;border:2px solid var(--primary-color);border-radius:6px;color:var(--text);text-decoration:none;font-weight:600;box-shadow:0 0 10px rgba(0,246,255,.2);transition:all .3s ease}
+  .docs-button:hover{background:var(--primary-color);color:#061014;box-shadow:0 0 20px rgba(0,246,255,.45)}
+  button,select,input,textarea{
+    font:inherit;background:rgba(255,255,255,.06);color:var(--text);
+    border:1px solid rgba(0,246,255,.3);border-radius:6px;padding:.45rem .7rem;outline:none;
+  }
+  button{cursor:pointer;background:rgba(0,246,255,.08);border-color:rgba(0,246,255,.4)}
+  button:hover{background:rgba(0,246,255,.16);border-color:var(--primary-color);box-shadow:0 0 14px rgba(0,246,255,.3)}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{border-color:var(--primary-color);box-shadow:0 0 12px rgba(0,246,255,.25)}
+  button.primary{background:linear-gradient(45deg,rgba(0,246,255,.2),rgba(112,0,255,.2));border-color:var(--primary-color);color:#eaffff}
+  button.danger{background:rgba(255,0,102,.16);border-color:rgba(255,0,102,.55);color:#ffd6e5}
+  button.active{background:var(--primary-color);border-color:var(--primary-color);color:#061014;font-weight:600}
+  label{color:var(--muted);font-size:.82rem}
+  .small{font-size:.78rem;color:var(--muted)}
+  .grow{flex:1}
+  .sim-grid{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(560px,1.15fr);gap:1.5rem;align-items:stretch}
+  .panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .panel > h2,.sim-debug > h2{
+    display:flex;align-items:center;gap:.55rem;padding:.7rem 1rem;font-size:.82rem;letter-spacing:.12em;
+    color:var(--primary-color);background:rgba(0,246,255,.06);border-bottom:1px solid rgba(0,246,255,.2);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .bar{display:flex;flex-wrap:wrap;gap:.45rem;padding:.7rem .9rem;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.2)}
+  canvas{display:block}
+  #boardCanvas{width:100%;height:100%;display:block;background:radial-gradient(circle at 50% 40%,rgba(11,28,46,.9),rgba(5,9,17,.95) 70%)}
+  #crtCanvas{width:100%;height:auto;background:#020604;border:1px solid #17402e;border-radius:6px;box-shadow:inset 0 0 30px #00ff6a18,0 0 12px #00ff6a12}
+  .boardWrap{position:relative;flex:0 0 auto;min-height:0;aspect-ratio:780/640;margin:.75rem;border:1px solid rgba(0,246,255,.16);border-radius:10px;overflow:hidden;background:rgba(2,7,14,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+  .rightBody{display:grid;grid-template-rows:auto minmax(230px,1fr) auto;gap:1rem;padding:1rem;min-height:0;overflow:auto}
+  .crtBox{padding:.75rem;background:rgba(3,18,10,.65);border:1px solid rgba(89,255,157,.22);border-radius:10px}
+  .editorBox{display:grid;grid-template-rows:auto auto 1fr;min-height:260px;gap:.55rem}
+  .paneLabel{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.45rem .7rem;border:1px solid rgba(0,246,255,.14);border-radius:8px;background:rgba(255,255,255,.03)}
+  .paneLabel .name{font-size:.64rem;letter-spacing:.12em;color:#ffd58a;font-weight:700}
+  .paneLabel .meta{font-size:.68rem;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sourceEdit{width:100%;min-height:240px;height:100%;resize:vertical;background:linear-gradient(180deg,rgba(3,10,18,.96),rgba(2,7,14,.92));color:#cdefff;border:1px solid rgba(0,246,255,.2);border-radius:10px;padding:.9rem 1rem;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02),inset 0 18px 40px rgba(0,0,0,.18);tab-size:2}
+  #sourceEdit::placeholder{color:#5f7f92}
+  .diskBox{display:grid;grid-template-columns:1fr;gap:.55rem;align-items:stretch;padding:.75rem;border:1px solid rgba(0,246,255,.14);border-radius:10px;background:rgba(2,7,14,.45)}
+  .diskBoxTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+  .diskBoxTop .name{font-size:.64rem;letter-spacing:.12em;color:#ffd58a;font-weight:700}
+  .diskBoxTop .meta{font-size:.68rem;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  #diskHex{width:100%;min-height:168px;height:168px;resize:vertical;background:linear-gradient(180deg,rgba(3,10,18,.96),rgba(2,7,14,.92));color:#9be6bd;border:1px solid rgba(89,255,157,.2);border-radius:10px;padding:.75rem .85rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.74rem;line-height:1.5;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+  .sim-debug{margin-top:1.5rem;overflow:hidden}
+  .metrics{display:flex;flex-wrap:wrap;gap:1rem;padding:.65rem 1rem;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.07);font-size:.78rem;color:var(--muted)}
+  .metrics b{color:var(--green);font-weight:600}
+  .debugGrid{display:grid;grid-template-columns:1.05fr 1.05fr .95fr 1.1fr;gap:1px;background:rgba(0,246,255,.12);min-height:260px}
+  .dbg{background:rgba(4,8,14,.82);padding:.8rem;min-height:0;display:flex;flex-direction:column}
+  .dbg h3{margin-bottom:.5rem;font-size:.68rem;letter-spacing:.12em;color:var(--amber)}
+  .dbg pre{flex:1;margin:0;overflow:auto;white-space:pre-wrap;font-size:.7rem;line-height:1.35;color:#a8d9ee;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .chartRow{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;flex:1;min-height:0}
+  .chartBox{background:rgba(2,7,14,.8);border:1px solid rgba(0,246,255,.14);border-radius:8px;min-height:132px;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+  .chartLabel{display:flex;align-items:baseline;gap:.45rem;padding:.45rem .6rem;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
+  .chartLabel span{font-size:.62rem;letter-spacing:.1em;color:#ffd58a;font-weight:700}
+  .chartLabel small{font-size:.62rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chartBox canvas{width:100%;height:100%;flex:1;min-height:90px}
+  .chartBox pre{flex:1;min-height:0;background:transparent;white-space:pre-wrap}
+  #tooltip{position:fixed;pointer-events:none;display:none;z-index:5000;background:rgba(4,14,26,.95);border:1px solid var(--cyan);border-radius:6px;padding:.4rem .6rem;color:var(--text);font-size:.78rem;box-shadow:0 0 14px rgba(0,246,255,.3);max-width:260px}
+  .learn-card{margin-top:1.5rem;padding:1.5rem}
+  .learn-card h3{color:var(--primary-color);margin-bottom:.35rem}
+  .learn-card p{color:rgba(255,255,255,.78)}
+  .learn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.25rem}
+  .learn-step{padding:1rem;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .learn-step b{display:block;color:var(--secondary-color);font-size:.8rem;margin-bottom:.3rem}
+  .learn-step h4{color:#fff;font-size:.95rem;margin-bottom:.25rem}
+  .learn-step p{font-size:.85rem;color:rgba(255,255,255,.7)}
+  .blink{animation:bl 1s steps(2,end) infinite}@keyframes bl{50%{opacity:.25}}
+  footer{background:rgba(10,10,10,.9);backdrop-filter:blur(10px);padding:3rem 2rem;margin-top:4rem;border-top:1px solid rgba(255,255,255,.1);position:relative;z-index:2}
+  .footer-content{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+  .footer-section h4{color:var(--primary-color);margin-bottom:1rem;font-size:1.2rem}
+  .footer-section p{color:rgba(255,255,255,.7);font-size:.9rem}
+  .footer-links{list-style:none}
+  .footer-links li{margin-bottom:.5rem}
+  .footer-links a{color:rgba(255,255,255,.7);text-decoration:none;transition:color .3s ease}
+  .footer-links a:hover{color:var(--primary-color)}
+  .footer-bottom{text-align:center;padding-top:2rem;margin-top:2rem;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);font-size:.9rem}
+  .footer-social{display:flex;gap:1rem;margin-top:1rem}
+  .footer-social a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(0,246,255,.3);border-radius:50%;color:rgba(255,255,255,.7);transition:color .3s ease,transform .3s ease,border-color .3s ease}
+  .footer-social a:hover{color:var(--primary-color);border-color:var(--primary-color);transform:translateY(-3px)}
+  .footer-social svg{width:18px;height:18px;fill:currentColor}
+  @media(max-width:1100px){
+    nav ul{gap:1rem}
+    .sim-grid{grid-template-columns:1fr}
+    .boardWrap{min-height:420px}
+    .debugGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:768px){
+    .nav-header{padding:1rem}
+    .nav-toggle{display:inline-flex}
+    nav ul{display:none;position:absolute;top:100%;left:1rem;right:1rem;flex-direction:column;gap:.75rem;padding:1rem;background:rgba(10,10,10,.96);border:1px solid rgba(0,246,255,.25);border-radius:12px}
+    nav ul.open{display:flex}
+    .page-hero{min-height:40vh;padding:6rem 1rem 2.5rem}
+    .glitch{font-size:clamp(2rem,10vw,2.8rem)}
+    .page-subtitle{font-size:1rem}
+    .page-content{padding:1rem 1rem 3rem}
+    .sim-topbar{padding:1rem}
+    button,select,input{min-height:42px;font-size:16px}
+    input[type=range]{min-height:0}
+    .boardWrap{margin:.65rem}
+    .rightBody{display:flex;flex-direction:column;overflow:visible;padding:1rem}
+    .editorBox{min-height:320px}
+    .diskBox{grid-template-columns:1fr}
+    .debugGrid{grid-template-columns:1fr}
+    .chartRow{grid-template-columns:1fr}
+    .learn-grid{grid-template-columns:1fr}
+    .footer-content{grid-template-columns:1fr;text-align:center}
+    .footer-social{justify-content:center}
+  }
+  @media(max-width:480px){
+    .sim-topbar button,.bar > button{flex:1 1 auto}
+    .sim-title,.sim-kicker,.run-state,.docs-button{width:100%;text-align:center}
+    .bar{padding:.7rem}
+    .bar label{flex:1 1 100%}
+    #speedRange{width:100%!important}
+    #keyInput{width:100%}
+    .diskBox{grid-template-columns:1fr}
+    .dbg{min-height:220px}
+    .footer-social a{width:44px;height:44px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .glitch,.blink{animation:none!important}
+    *{scroll-behavior:auto!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJWW6PRG"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div class="particles-background" aria-hidden="true"></div>
+<div class="background-overlay" aria-hidden="true"></div>
+
+<header class="nav-header">
+  <nav>
+    <div class="logo"><a href="https://abhaskumarsinha.github.io/">AS</a></div>
+    <button class="nav-toggle" id="siteNavToggle" type="button" aria-label="Open navigation" aria-controls="siteNav" aria-expanded="false">☰</button>
+    <ul id="siteNav">
+      <li><a href="https://abhaskumarsinha.github.io/">Home</a></li>
+      <li><a href="./about.html">About</a></li>
+      <li><a href="./projects.html">Projects</a></li>
+      <li><a href="./blogs.html">Blog</a></li>
+      <li><a href="./contact.html">Contact</a></li>
+      <li><a href="./pokemon.html">More Pokémons</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="site-main">
+  <section class="page-hero">
+    <div class="glitch-container">
+      <h1 class="glitch" data-text="PC-16 SIM">PC-16 SIM</h1>
+    </div>
+    <p class="page-subtitle">A tiny computer you can actually explore. Watch logic gates think, type real assembly, boot an operating system, and see how the pieces fit together.</p>
+    <div class="hero-chips" aria-label="Topics covered">
+      <span class="sim-chip">No installs</span>
+      <span class="sim-chip">Logic gates</span>
+      <span class="sim-chip">Assembly</span>
+      <span class="sim-chip">Booting</span>
+      <span class="sim-chip">Tiny OS</span>
+    </div>
+  </section>
+
+  <section class="page-content sim-page-content">
+    <div class="sim-topbar content-card">
+      <h2 class="sim-title">PC-16 // GATE BOARD SIMULATOR</h2>
+      <span class="sim-kicker">simplified 16-bit teaching machine · gate-level teaching model · client-side only</span>
+      <span class="spacer"></span>
+      <a class="docs-button" href="./help16.html">OPEN BEGINNER GUIDE</a>
+      <span class="run-state" id="runState">STOPPED</span>
+    </div>
+
+    <div class="sim-grid">
+      <section class="panel content-card">
+        <h2><span class="dot"></span>LOGIC BOARD <span class="small" id="viewLabel">BLOCK VIEW</span></h2>
+        <div class="bar">
+          <button id="runBtn" class="primary">RUN</button>
+          <button id="pauseBtn">PAUSE</button>
+          <button id="stepBtn">STEP INST</button>
+          <button id="resetBtn" class="danger">RESET</button>
+          <button id="viewBoard" class="active">BOARD</button>
+          <button id="viewGates">GATES</button>
+          <button id="viewCells">CELLS</button>
+          <button id="viewCircuit">CIRCUIT</button>
+          <span id="circuitTools" style="display:none">
+            <button id="aluCircuitBtn" class="active">ALU</button>
+            <button id="cpuCircuitBtn">CPU</button>
+            <label>BIT <input id="circuitBit" value="0" size="2" title="ALU bit slice 0..15"></label>
+          </span>
+          <label>CLK/s <input id="speedRange" type="range" min="1" max="100000" value="20000" style="width:110px"></label>
+          <span id="speedVal" class="small">20000</span>
+          <label>BUS <select id="busWidthSel"><option value="16">16-bit</option><option value="8">8-bit</option></select></label>
+          <label><input id="gateLogChk" type="checkbox"> GATE LOG</label>
+          <input id="cellAddr" value="0x7C00" size="7" title="Cell view address">
+        </div>
+        <div class="boardWrap">
+          <canvas id="boardCanvas" width="780" height="640"></canvas>
+        </div>
+      </section>
+
+      <section class="panel content-card">
+        <h2><span class="dot"></span>PC UNIT <span class="small">CRT · DISKS · ASSEMBLER · DEMO OS</span></h2>
+        <div class="rightBody">
+          <div class="crtBox">
+            <canvas id="crtCanvas" width="1024" height="640"></canvas>
+            <div class="bar" style="border:0;background:transparent">
+              <label>KEYBOARD <input id="keyInput" placeholder="tap here and type" size="24"></label>
+              <span class="small" id="keyStatus">NO FOCUS · STOP · BUF 0 · LAST --</span>
+              <span class="small">Enter=CR · Backspace=BS · IRQ1 shown on board</span>
+            </div>
+          </div>
+
+          <div class="editorBox">
+            <div class="paneLabel">
+              <span class="name">ASSEMBLY EDITOR</span>
+              <span class="meta" id="asmStatus">ready</span>
+            </div>
+            <div class="bar" style="border:0;background:transparent;padding:0">
+              <select id="sourceSel">
+                <option value="tiny">TINY HELLO BOOT (teaching)</option>
+                <option value="boot">STAGE 1 BOOTLOADER</option>
+                <option value="stage2">STAGE 2 LOADER</option>
+                <option value="kernel">KERNEL / SHELL</option>
+                <option value="bigos">BIG OS / TEACHING SHELL 0.2</option>
+              </select>
+              <button id="asmBtn">ASSEMBLE</button>
+              <button id="asmBootBtn">ASM + BOOT</button>
+              <button id="microBtn" class="primary">MINIMAL BOOT</button>
+              <button id="bootShellBtn" class="primary">BOOT SHELL OS</button>
+              <button id="bootBigOsBtn" class="primary">BOOT BIG OS</button>
+              <button id="restoreBtn">RESTORE SHELL OS</button>
+            </div>
+            <textarea id="sourceEdit" spellcheck="false" placeholder="; Write 16-bit teaching assembly here..."></textarea>
+          </div>
+
+          <div>
+            <div class="bar" style="border:0;background:transparent">
+              <button id="writeFloppyBtn">WRITE FLOPPY</button>
+              <button id="writeHddBtn">WRITE HDD</button>
+              <button id="kernelBootBtn">WRITE KERNEL -> FLOPPY + BOOT</button>
+              <button id="bootFloppyBtn" class="primary">BOOT FLOPPY</button>
+              <button id="bootHddBtn" class="primary">BOOT HDD</button>
+              <label>SECTOR <input id="sectorNum" value="0" size="5"></label>
+              <label>DRIVE <select id="hexDrive"><option value="0">FLOPPY</option><option value="1">HDD</option></select></label>
+            </div>
+            <div class="diskBox">
+              <div class="diskBoxTop">
+                <span class="name">DISK HEX VIEWER</span>
+                <span class="meta" id="diskInfo">512 B/sector</span>
+              </div>
+              <textarea id="diskHex" readonly spellcheck="false" aria-label="Disk sector hex dump"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="sim-debug content-card">
+      <h2><span class="dot"></span>DEBUG / METRICS <span class="small">LIVE SIGNALS · click a gate/block to probe it</span></h2>
+      <div class="metrics" id="metrics"></div>
+      <div class="debugGrid">
+        <div class="dbg"><h3>REGISTERS / FLAGS</h3><pre id="regsEl"></pre></div>
+        <div class="dbg"><h3>DISASSEMBLY @ IP + LOG</h3><pre id="disasmEl"></pre></div>
+        <div class="dbg"><h3>PROBE / GATE EVENTS</h3><pre id="probeEl"></pre></div>
+        <div class="dbg">
+          <h3>LIVE METRICS &amp; SIGNALS</h3>
+          <div class="chartRow">
+            <div class="chartBox"><div class="chartLabel"><span>CPI</span><small>cycles per instruction</small></div><canvas id="graphCanvas" width="320" height="120"></canvas></div>
+            <div class="chartBox"><div class="chartLabel"><span>SIGNAL PROBE</span><small id="probeLabel">selected net waveform</small></div><canvas id="waveCanvas" width="320" height="120"></canvas></div>
+            <div class="chartBox"><div class="chartLabel"><span>MEMORY HEATMAP</span><small>64 KB as 64 × 1 KB buckets</small></div><canvas id="heatCanvas" width="320" height="120"></canvas></div>
+            <div class="chartBox"><div class="chartLabel"><span>GATE LOG</span><small>recent gate changes</small></div><pre id="gateLogEl" style="margin:0;padding:8px;overflow:auto;font-size:9.5px;color:#ffbe55;background:transparent"></pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="learn-card content-card">
+      <h3>Start here if you are curious</h3>
+      <p>This is not a real PC—it is a small teaching model. That makes it easy to see what normally stays hidden inside a machine.</p>
+      <div class="learn-grid">
+        <article class="learn-step">
+          <b>01 · RUN</b>
+          <h4>Press MINIMAL BOOT</h4>
+          <p>Watch a tiny program appear on the screen and step through it one instruction at a time.</p>
+        </article>
+        <article class="learn-step">
+          <b>02 · TYPE</b>
+          <h4>Try a shell command</h4>
+          <p>Boot BIG OS and type <code>help</code>, <code>echo hi</code>, or <code>calc 12 34</code>.</p>
+        </article>
+        <article class="learn-step">
+          <b>03 · LOOK CLOSER</b>
+          <h4>Open CIRCUIT → ALU</h4>
+          <p>Run <code>calc 12 34</code> again and watch individual wires carry the addition.</p>
+        </article>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <div class="footer-section">
+      <h4>About</h4>
+      <p>PhD Researcher at IIT Guwahati, specializing in AI and Computer Vision. Passionate about pushing the boundaries of technology and innovation.</p>
+    </div>
+    <div class="footer-section">
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="https://abhaskumarsinha.github.io/">Home</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="./projects.html">Projects</a></li>
+        <li><a href="./pokemon.html">More Pokémons</a></li>
+        <li><a href="./contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-section">
+      <h4>Connect</h4>
+      <p>Feel free to reach out for collaborations or just a friendly chat.</p>
+      <div class="footer-social">
+        <a href="https://github.com/abhaskumarsinha" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.29 9.42 7.86 10.95.58.11.79-.25.79-.56v-2.01c-3.2.7-3.88-1.54-3.88-1.54-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+        <a href="https://www.linkedin.com/in/abhas-kumar-sinha/" target="_blank" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .78 0 1.75v20.5c0 .97.79 1.75 1.77 1.75h20.45c.98 0 1.78-.78 1.78-1.75V1.75C24 .78 23.2 0 22.22 0z"/></svg></a>
+        <a href="mailto:abhaskumarsinha@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2V4zm2 2v.5l8 5.5 8-5.5V6H4zm0 2.8V18h16V8.8l-8 5.5-8-5.5z"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 Abhas Kumar Sinha. All rights reserved. Built with 💻 and ❤️</p>
+  </div>
+</footer>
+<div id="tooltip"></div>
+<script>
+'use strict';
+/* ---- mobile portfolio navigation (presentation only) ---- */
+const siteNavToggle = document.getElementById('siteNavToggle'), siteNav = document.getElementById('siteNav');
+if(siteNavToggle && siteNav){
+  siteNavToggle.addEventListener('click',()=>{
+    const open=siteNav.classList.toggle('open');
+    siteNavToggle.setAttribute('aria-expanded',open?'true':'false');
+    siteNavToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+  });
+  siteNav.addEventListener('click',e=>{
+    if(e.target && e.target.tagName==='A'){
+      siteNav.classList.remove('open');
+      siteNavToggle.setAttribute('aria-expanded','false');
+      siteNavToggle.setAttribute('aria-label','Open navigation');
+    }
+  });
+}
+/* ============================================================
+   GLOBAL MACHINE STATE
+   ============================================================ */
+const MEM_SIZE = 65536, SECTOR = 512;
+const BOOT_CHAIN_VERSION = 'v14-bigos';
+const IF_BIT = 16, ZF_BIT = 1, CF_BIT = 2, SF_BIT = 4, OF_BIT = 8;
+let mem = new Uint8Array(MEM_SIZE);
+let cpu, screen, pit, pic, keyboard, disks, cache;
+let running = false, cyclesPerSec = 20000, busWidth = 16;
+let selectedBootDrive = 0, simTime = 0, gateEvents = 0;
+let diskLayout = {};
+let gateLogging = false, gateLog = [], traceLog = [], bootLog = [];
+
+/* ---- console diagnostics: logging only, no simulator behavior change ---- */
+const DIAG_LIMIT = 400;
+let SIM_DEBUG = false;
+let diagEvents = [], diagSteps = new Array(DIAG_LIMIT), diagStepPos = 0, diagStepCount = 0, diagSeq = 0;
+let diagAsmCache = null, diagLastHaltKey = '';
+let keyboardLast = null, typedLine = '', sysReadLine = null, aluDiagCount = 0, lastAluOp = null;
+let bigOsAsm = null, bigOsBootResult = null, rebootCount = 0;
+const SIGNAL_LIMIT = 512;
+let signalEvents = new Array(SIGNAL_LIMIT), signalPos = 0, signalCount = 0, signalSeq = 0;
+function signalPush(name,v){
+  signalEvents[signalPos]={seq:++signalSeq,name:name,value:v,t:performance.now()};
+  signalPos=(signalPos+1)%SIGNAL_LIMIT;
+  if(signalCount<SIGNAL_LIMIT) signalCount++;
+}
+function signalRecent(n){
+  const count=Math.min(n||64,signalCount), out=[];
+  for(let i=0;i<count;i++){
+    const idx=(signalPos-count+i+SIGNAL_LIMIT)%SIGNAL_LIMIT;
+    const e=signalEvents[idx]; if(e) out.push(e);
+  }
+  return out;
+}
+try{
+  Object.defineProperty(window,'SIM_DEBUG',{
+    get:()=>SIM_DEBUG,
+    set:v=>{ SIM_DEBUG=!!v; console.log('[SIM] SIM_DEBUG =',SIM_DEBUG); },
+    configurable:true
+  });
+}catch(e){}
+function diagHex(v,n){ return (v>>>0).toString(16).toUpperCase().padStart(n||2,'0'); }
+function diagBytes(arr,max){
+  const a=arr||[], n=Math.min(a.length,max||16), out=[];
+  for(let i=0;i<n;i++) out.push(diagHex(typeof a[i]==='number'?a[i]:a.charCodeAt(i),2));
+  return out.join(' ')+(a.length>n?' ...':'');
+}
+function diagResetLogs(){
+  diagEvents=[]; diagSteps=new Array(DIAG_LIMIT); diagStepPos=0; diagStepCount=0; diagSeq=0; diagLastHaltKey=''; aluDiagCount=0;
+}
+function diagPush(kind,data){
+  const rec=Object.assign({seq:++diagSeq,t:Date.now(),kind},data||{});
+  if(kind==='STEP'){
+    diagSteps[diagStepPos]=rec;
+    diagStepPos=(diagStepPos+1)%DIAG_LIMIT;
+    if(diagStepCount<DIAG_LIMIT) diagStepCount++;
+  } else {
+    diagEvents.push(rec);
+    if(diagEvents.length>DIAG_LIMIT) diagEvents.shift();
+  }
+  if(SIM_DEBUG) console.log('[SIM '+kind+']',rec);
+  return rec;
+}
+function diagOrderedLog(){
+  const steps=[];
+  for(let i=0;i<diagStepCount;i++){
+    const idx=(diagStepPos-diagStepCount+i+DIAG_LIMIT)%DIAG_LIMIT;
+    if(diagSteps[idx]) steps.push(diagSteps[idx]);
+  }
+  return diagEvents.concat(steps).filter(Boolean).sort((a,b)=>a.seq-b.seq);
+}
+function diagSnapshot(extra){
+  const out={};
+  if(cpu){
+    Object.assign(out,{
+      ip:hx(cpu.ip,4),
+      AX:hx(cpu.readReg(0),4), BX:hx(cpu.readReg(1),4), CX:hx(cpu.readReg(2),4), DX:hx(cpu.readReg(3),4),
+      SI:hx(cpu.readReg(4),4), DI:hx(cpu.readReg(5),4), BP:hx(cpu.readReg(6),4), SP:hx(cpu.readReg(7),4),
+      ZF:cpu.getFlag(ZF_BIT), CF:cpu.getFlag(CF_BIT), SF:cpu.getFlag(SF_BIT), OF:cpu.getFlag(OF_BIT), IF:cpu.getFlag(IF_BIT),
+      halted:cpu.halted,
+      callDepth:cpu.callStack?cpu.callStack.length:null,
+      intDepth:cpu.intStack?cpu.intStack.length:null
+    });
+  }
+  return Object.assign(out,extra||{});
+}
+function bootTrace(msg){
+  const line='BOOT '+BOOT_CHAIN_VERSION+' | '+msg;
+  bootLog.push(line);
+  traceLog.push(line);
+  diagPush('BOOT',{line});
+  console.debug('[SIM BOOT]',line);
+  if(bootLog.length>24) bootLog.shift();
+  if(traceLog.length>240) traceLog.shift();
+}
+let breakpoints = new Set(), lastAsm = null, frameCount = 0, bootStage1VideoDone = false, syscallTraceCount = 0;
+let netByName = new Map(), gatesByGroup = {}, tmpId = 0;
+let gateQueue = [];
+const metric = {cycles:0, instructions:0, branches:0, irqs:0, cacheHits:0, cacheMisses:0, memReads:0, memWrites:0, gateEvals:0, busCycles:0};
+const graphHist = {cpi:[], hit:[], bus:[], irq:[]};
+
+/* ============================================================
+   GATE ENGINE: nets, truth-table gates, event queue
+   ============================================================ */
+class Net {
+  constructor(name, group, value){
+    this.name = name; this.group = group || 'SYS'; this.value = value ? 1 : 0;
+    this.listeners = []; this.history = []; this.watch = false;
+    netByName.set(name, this);
+  }
+  set(v, quiet){
+    v = v ? 1 : 0;
+    if(v === this.value) return;
+    const old = this.value;
+    this.value = v;
+    this.history.push({t:simTime, v:v});
+    if(this.history.length > 140) this.history.shift();
+    signalPush(this.name,v);
+    if(gateLogging && !quiet){
+      gateLog.push({t:simTime, cycle:metric.cycles, net:this.name, from:old, to:v});
+      if(gateLog.length > 3500) gateLog.shift();
+    }
+    for(const g of this.listeners) g.schedule();
+  }
+  init(v){ this.value = v ? 1 : 0; this.history.length = 0; }
+}
+class Gate {
+  constructor(type, inputs, out, group, delay){
+    this.type = type; this.inputs = inputs; this.out = out;
+    this.group = group || 'SYS'; this.delay = delay || 1; this.scheduled = false;
+    (gatesByGroup[this.group] = gatesByGroup[this.group] || []).push(this);
+    for(const n of inputs) n.listeners.push(this);
+  }
+  schedule(){
+    if(this.scheduled) return;
+    this.scheduled = true;
+    gateQueue.push({t:simTime + this.delay, gate:this});
+  }
+  eval(){
+    const a = this.inputs.map(n => n.value);
+    let v = 0;
+    switch(this.type){
+      case 'AND':  v = a.every(x => x === 1) ? 1 : 0; break;
+      case 'OR':   v = a.some(x => x === 1) ? 1 : 0; break;
+      case 'NAND': v = a.every(x => x === 1) ? 0 : 1; break;
+      case 'NOR':  v = a.some(x => x === 1) ? 0 : 1; break;
+      case 'XOR':  v = a.reduce((p,x) => p ^ x, 0); break;
+      case 'XNOR': v = a.reduce((p,x) => p ^ x, 0) ? 0 : 1; break;
+      case 'NOT':  v = a[0] ? 0 : 1; break;
+      case 'BUF':  v = a[0] ? 1 : 0; break;
+      case 'MUX2': v = (a[2] ? a[1] : a[0]) ? 1 : 0; break;
+    }
+    this.out.set(v);
+  }
+}
+function drainGateQueue(max){
+  max = max || 4000;
+  let n = 0;
+  while(gateQueue.length && n < max){
+    gateQueue.sort((x,y) => x.t - y.t);
+    const e = gateQueue.shift();
+    if(!e.gate.scheduled) continue;
+    e.gate.scheduled = false;
+    simTime = Math.max(simTime, e.t);
+    e.gate.eval();
+    n++;
+  }
+  if(n >= max) gateQueue.length = 0;
+  metric.gateEvals += n;
+  gateEvents += n;
+}
+function makeNet(name, group, value){ return new Net(name, group, value); }
+function gate(type, inputs, out, group, delay){ return new Gate(type, inputs, out, group, delay); }
+function tmpName(group){ return group + '.t' + (++tmpId); }
+function nNOT(a, name, group){ const o = makeNet(name, group, 0); gate('NOT',[a],o,group); return o; }
+function nAND(a,b,name,group){ const o = makeNet(name,group,0); gate('AND',[a,b],o,group); return o; }
+function nOR(a,b,name,group){ const o = makeNet(name,group,0); gate('OR',[a,b],o,group); return o; }
+function nXOR(a,b,name,group){ const o = makeNet(name,group,0); gate('XOR',[a,b],o,group); return o; }
+function nNAND(a,b,name,group){ const o = makeNet(name,group,0); gate('NAND',[a,b],o,group); return o; }
+function nMUX2(a,b,s,name,group){
+  const ns = nNOT(s,tmpName(group),group);
+  const p0 = nAND(a,ns,tmpName(group),group);
+  const p1 = nAND(b,s,tmpName(group),group);
+  const o = makeNet(name,group,0); gate('OR',[p0,p1],o,group); return o;
+}
+function nORMany(list,name,group){
+  const o = makeNet(name,group,0); gate('OR',list,o,group); return o;
+}
+
+/* ---- Gate networks used by the machine and by the visualizer ---- */
+const aluNet = {A:[],B:[],result:[],carry:[],and:[],or:[],xor:[],sum:[]};
+const shiftNet = {X:[],Y:[]};
+let ctrlNet = {}, zeroNet;
+
+function buildGateNetwork(){
+  netByName.clear(); gatesByGroup = {}; gateQueue = []; tmpId = 0; simTime = 0;
+  zeroNet = makeNet('CONST.0','CONST',0); zeroNet.init(0);
+
+  aluNet.op0 = makeNet('ALU.op0[LSB]','ALU',0);
+  aluNet.op1 = makeNet('ALU.op1[MSB]','ALU',0);
+  aluNet.sub = makeNet('ALU.sub','ALU',0);
+  aluNet.carry[0] = aluNet.sub;
+  for(let i=0;i<16;i++){
+    aluNet.A[i] = makeNet('ALU.A['+i+']','ALU',0);
+    aluNet.B[i] = makeNet('ALU.B['+i+']','ALU',0);
+    const bs = nXOR(aluNet.B[i],aluNet.sub,'ALU.BxorSub['+i+']','ALU');
+    const ab = nXOR(aluNet.A[i],bs,'ALU.AxorB['+i+']','ALU');
+    const sum = nXOR(ab,aluNet.carry[i],'ALU.sum['+i+']','ALU');
+    aluNet.sum[i] = sum;
+    const c1 = nAND(aluNet.A[i],bs,'ALU.cgenA['+i+']','ALU');
+    const c2 = nAND(aluNet.carry[i],ab,'ALU.cgenC['+i+']','ALU');
+    aluNet.carry[i+1] = nOR(c1,c2,'ALU.carry['+(i+1)+']','ALU');
+    aluNet.and[i] = nAND(aluNet.A[i],aluNet.B[i],'ALU.andRaw['+i+']','ALU');
+    aluNet.or[i] = nOR(aluNet.A[i],aluNet.B[i],'ALU.orRaw['+i+']','ALU');
+    aluNet.xor[i] = ab;
+    const low = nMUX2(aluNet.and[i],aluNet.or[i],aluNet.op0,'ALU.muxLo['+i+']','ALU');
+    const high = nMUX2(aluNet.xor[i],sum,aluNet.op0,'ALU.muxHi['+i+']','ALU');
+    aluNet.result[i] = nMUX2(low,high,aluNet.op1,'ALU.result['+i+']','ALU');
+  }
+  const isArith = nAND(aluNet.op0,aluNet.op1,'ALU.isArith','ALU');
+  const cfBase = nXOR(aluNet.carry[16],aluNet.sub,'ALU.cfBase','ALU');
+  const ofBase = nXOR(aluNet.carry[15],aluNet.carry[16],'ALU.ofBase','ALU');
+  aluNet.cfNet = nAND(isArith,cfBase,'ALU.CF','ALU');
+  aluNet.ofNet = nAND(isArith,ofBase,'ALU.OF','ALU');
+  aluNet.sfNet = aluNet.result[15];
+  netByName.set('ALU.SF', aluNet.sfNet);
+  aluNet.sfNet.name = 'ALU.SF';
+  const ztmp = nORMany(aluNet.result,'ALU.anyBit','ALU');
+  aluNet.zfNet = nNOT(ztmp,'ALU.ZF','ALU');
+
+  shiftNet.dir = makeNet('SHIFT.dir','SHIFTER',0);
+  for(let i=0;i<16;i++) shiftNet.X[i] = makeNet('SHIFT.X['+i+']','SHIFTER',0);
+  for(let i=0;i<16;i++){
+    const left = i>0 ? shiftNet.X[i-1] : zeroNet;
+    const right = i<15 ? shiftNet.X[i+1] : zeroNet;
+    shiftNet.Y[i] = nMUX2(left,right,shiftNet.dir,'SHIFT.Y['+i+']','SHIFTER');
+  }
+
+  ctrlNet.irq0 = makeNet('IRQ.timer','PIC',0);
+  ctrlNet.irq1 = makeNet('IRQ.keyboard','PIC',0);
+  ctrlNet.irqAny = nOR(ctrlNet.irq0,ctrlNet.irq1,'IRQ.any','PIC');
+  ctrlNet.busRD = makeNet('BUS.rd','BUS',0);
+  ctrlNet.busWR = makeNet('BUS.wr','BUS',0);
+  ctrlNet.busBusy = nOR(ctrlNet.busRD,ctrlNet.busWR,'BUS.busy','BUS');
+  ctrlNet.cacheHit = makeNet('CACHE.hit','CACHE',0);
+  ctrlNet.cacheMiss = nNOT(ctrlNet.cacheHit,'CACHE.miss','CACHE');
+  ctrlNet.clk = makeNet('CLK','CLOCK',0);
+  ctrlNet.cpuHalt = makeNet('CPU.halted','CPU',0);
+
+  ['ALU.A[0]','ALU.B[0]','ALU.result[0]','ALU.result[7]','ALU.result[15]','ALU.carry[8]','ALU.carry[16]','ALU.ZF','ALU.CF','ALU.SF','ALU.OF','SHIFT.Y[0]','IRQ.any','BUS.busy','CACHE.hit','CACHE.miss','CPU.halted'].forEach(n => {
+    const net = netByName.get(n); if(net) net.watch = true;
+  });
+  resetGateNetwork();
+}
+function resetGateNetwork(){
+  gateQueue = []; simTime = 0;
+  for(const net of netByName.values()) net.init(0);
+  for(const groups of Object.values(gatesByGroup)) for(const g of groups) g.scheduled = false;
+  signalEvents=new Array(SIGNAL_LIMIT); signalPos=0; signalCount=0; signalSeq=0;
+}
+function setBitsNets(nets, value, width){
+  for(let i=0;i<nets.length;i++) nets[i].set((value >> i) & 1, true);
+}
+function bitsFromNets(nets, width){
+  let v = 0; const mask = width === 8 ? 0xff : 0xffff;
+  for(let i=0;i<width && i<nets.length;i++) v |= (nets[i].value & 1) << i;
+  return v & mask;
+}
+/* ---- Gate-level ALU and shifter adapters used by the CPU ---- */
+const ALU_CFG = {AND:[0,0,0], OR:[1,0,0], XOR:[0,1,0], ADD:[1,1,0], SUB:[1,1,1]};
+function gateALU(a, b, op, width){
+  width = width || 16;
+  const mask = width === 8 ? 0xff : 0xffff;
+  const signBit = 1 << (width - 1);
+  const kind = Object.prototype.hasOwnProperty.call(ALU_CFG, op) ? op : 'ADD';
+  const cfg = ALU_CFG[kind];
+  const aa = a & mask, bb = b & mask;
+
+  // Drive the teaching gate network for visualization.
+  aluNet.op0.set(cfg[0], true); aluNet.op1.set(cfg[1], true); aluNet.sub.set(cfg[2], true);
+  setBitsNets(aluNet.A, aa, 16);
+  setBitsNets(aluNet.B, bb, 16);
+  drainGateQueue(7000);
+  const gateResult = bitsFromNets(aluNet.result, width) & mask;
+  const gateZF = gateResult === 0 ? 1 : 0;
+  const gateCF = (aluNet.carry[width].value ^ aluNet.sub.value) ? 1 : 0;
+
+  // Architectural result/flags are computed directly so condition codes are
+  // always correct; gate nets above remain live for the board visualization.
+  let result = 0, cf = 0, of = 0;
+  if(kind === 'AND') result = aa & bb;
+  else if(kind === 'OR') result = aa | bb;
+  else if(kind === 'XOR') result = aa ^ bb;
+  else if(kind === 'ADD'){
+    const sum = aa + bb;
+    result = sum & mask;
+    cf = sum > mask ? 1 : 0;
+    of = ((~(aa ^ bb) & (aa ^ result) & signBit) !== 0) ? 1 : 0;
+  } else {
+    result = (aa - bb) & mask;
+    cf = aa < bb ? 1 : 0;
+    of = (((aa ^ bb) & (aa ^ result) & signBit) !== 0) ? 1 : 0;
+  }
+  const zf = result === 0 ? 1 : 0;
+  const sf = (result & signBit) ? 1 : 0;
+
+  lastAluOp = {
+    op:kind, width:width, a:aa, b:bb, result:result,
+    zf:zf, cf:cf, sf:sf, of:of, at:performance.now()
+  };
+
+  if(aluDiagCount < 24){
+    aluDiagCount++;
+    diagPush('ALU_FLAGS',{
+      op:kind, w:width, a:hx(aa, width === 8 ? 2 : 4), b:hx(bb, width === 8 ? 2 : 4),
+      result:hx(result, width === 8 ? 2 : 4),
+      zf:zf, cf:cf, sf:sf, of:of,
+      gateResult:hx(gateResult, width === 8 ? 2 : 4), gateZF:gateZF, gateCF:gateCF
+    });
+  }
+  return {result:result, zf:zf, sf:sf, cf:cf, of:of};
+}
+function gateShift(value, count, dir, width){
+  width = width || 16;
+  const mask = width === 8 ? 0xff : 0xffff;
+  let v = value & mask;
+  count = count & 15;
+  shiftNet.dir.set(dir ? 1 : 0, true);
+  for(let k=0;k<count;k++){
+    setBitsNets(shiftNet.X, v, 16);
+    drainGateQueue(4000);
+    v = bitsFromNets(shiftNet.Y, width) & mask;
+  }
+  return v;
+}
+
+/* ============================================================
+   SMALL TWO-PASS ASSEMBLER
+   Syntax: ORG, EQU, DB, DW, RESB, PAD, labels, numbers, strings.
+   All instructions are fixed 4 bytes, which keeps decoding simple.
+   ============================================================ */
+const REGMAP = {AX:0,BX:1,CX:2,DX:3,SI:4,DI:5,BP:6,SP:7,AL:8,BL:9,CL:10,DL:11,AH:12,BH:13,CH:14,DH:15};
+function regCode(t){ return Object.prototype.hasOwnProperty.call(REGMAP,t) ? REGMAP[t] : -1; }
+function regSize(c){ return c < 8 ? 16 : 8; }
+function isReg(t){ return regCode(t) >= 0; }
+function isMem(t){
+  t = t.trim();
+  if(t[0] !== '[' || t[t.length-1] !== ']') return null;
+  const inner = t.slice(1,-1).trim();
+  const r = regCode(inner);
+  return r >= 0 ? {reg:r} : {addr:inner};
+}
+function splitArgs(s){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(ch === '"'){ q = !q; cur += ch; continue; }
+    if(ch === ',' && !q){ out.push(cur.trim()); cur=''; continue; }
+    cur += ch;
+  }
+  if(cur.trim()) out.push(cur.trim());
+  return out;
+}
+function parseValue(expr, labels, equates){
+  expr = String(expr || '0').trim();
+  if(/^0x[0-9a-f]+$/i.test(expr)) return parseInt(expr.slice(2),16);
+  if(/^0b[01]+$/i.test(expr)) return parseInt(expr.slice(2),2);
+  if(/^-?\d+$/.test(expr)) return parseInt(expr,10);
+  if(/^'([^']*)'$/.test(expr)) return expr.charCodeAt(1);
+  if(Object.prototype.hasOwnProperty.call(equates,expr)) return equates[expr] & 0xffff;
+  if(Object.prototype.hasOwnProperty.call(labels,expr)) return labels[expr] & 0xffff;
+  throw new Error('unknown value: '+expr);
+}
+function parseByte(arg, labels, equates){
+  arg = arg.trim();
+  if(/^"(.*)"$/.test(arg)) return [...arg.slice(1,-1)].map(c=>c.charCodeAt(0));
+  return [parseValue(arg,labels,equates) & 0xff];
+}
+const JUMP_OPS = {JMP:0x30,JE:0x31,JNE:0x32,JG:0x33,JL:0x34,JC:0x35,JNC:0x36,JO:0x37,JNO:0x38,LOOP:0x39,CALL:0x40};
+const BIN_RI = {ADD:0x10,SUB:0x13,CMP:0x16,AND:0x1A,OR:0x1C,XOR:0x1E};
+const BIN_RR = {ADD:0x11,ADC:0x12,SUB:0x14,SBB:0x15,CMP:0x17,AND:0x1B,OR:0x1D,XOR:0x1F,TEST:0x22};
+const ONE_REG = {INC:0x18,DEC:0x19,NOT:0x20,NEG:0x21,PUSH:0x42,POP:0x43};
+const NO_ARG = {NOP:0x00,HLT:0x01,RET:0x41,IRET:0x61,STI:0x62,CLI:0x63,LODSB:0x70,STOSB:0x71,MOVSB:0x72};
+
+const OPCODE_NAMES = {};
+function addOpNames(map){ for(const k in map) OPCODE_NAMES[map[k]]=k; }
+[JUMP_OPS,BIN_RI,BIN_RR,ONE_REG,NO_ARG].forEach(addOpNames);
+Object.assign(OPCODE_NAMES,{0x02:'MOV',0x03:'MOV',0x04:'MOV',0x05:'MOV',0x06:'MOV',0x07:'MOV',0x08:'LEA',0x50:'IN',0x51:'OUT',0x60:'INT'});
+function diagRegName(c){
+  const low=['AL','BL','CL','DL'], high=['AH','BH','CH','DH'];
+  if(c>=0 && c<8) return REG16[c];
+  if(c>=8 && c<12) return low[c-8];
+  if(c>=12 && c<16) return high[c-12];
+  return '?';
+}
+function diagOperandText(op,b1,b2,b3){
+  const r=diagRegName, imm=(lo,hi)=>hx(lo|(hi<<8),4);
+  if(op===0x02) return r(b1)+',0x'+imm(b2,b3);
+  if(op===0x03) return r(b1)+','+r(b2);
+  if(op===0x04) return r(b1)+',[0x'+imm(b2,b3)+']';
+  if(op===0x05) return '[0x'+imm(b1,b2)+'],'+r(b3);
+  if(op===0x06) return r(b1)+',['+r(b2)+']';
+  if(op===0x07) return '['+r(b1)+'],'+r(b2);
+  if(op===0x08) return r(b1)+',0x'+imm(b2,b3);
+  if(op===0x50) return r(b1)+',0x'+hx(b2,2);
+  if(op===0x51) return '0x'+hx(b1,2)+','+r(b2);
+  if(op===0x60) return '0x'+hx(b1,2);
+  if(Object.prototype.hasOwnProperty.call(JUMP_OPS,op)) return '0x'+imm(b1,b2);
+  if(Object.prototype.hasOwnProperty.call(BIN_RI,op)) return r(b1)+',0x'+imm(b2,b3);
+  if(Object.prototype.hasOwnProperty.call(BIN_RR,op)) return r(b1)+','+r(b2);
+  if(Object.prototype.hasOwnProperty.call(ONE_REG,op)) return r(b1);
+  if(Object.prototype.hasOwnProperty.call(NO_ARG,op)) return '';
+  return 'b1='+hx(b1,2)+' b2='+hx(b2,2)+' b3='+hx(b3,2);
+}
+
+function encodeInst(mnemonic, args, labels, equates){
+  const m = mnemonic.toUpperCase();
+  const a = args.map(x=>x.trim());
+  const lo = v => (v & 0xff), hi = v => ((v >> 8) & 0xff);
+  if(m === 'MOV'){
+    if(a.length !== 2) throw new Error('MOV needs 2 operands');
+    const d = a[0], s = a[1], md = isMem(d), ms = isMem(s);
+    if(isReg(d) && isReg(s)) return [0x03,regCode(d),regCode(s),0];
+    if(isReg(d) && ms){ return ms.reg !== undefined ? [0x06,regCode(d),ms.reg,0] : [0x04,regCode(d),lo(parseValue(ms.addr,labels,equates)),hi(parseValue(ms.addr,labels,equates))]; }
+    if(isReg(d)) return [0x02,regCode(d),lo(parseValue(s,labels,equates)),hi(parseValue(s,labels,equates))];
+    if(md && isReg(s)){ return md.reg !== undefined ? [0x07,md.reg,regCode(s),0] : [0x05,lo(parseValue(md.addr,labels,equates)),hi(parseValue(md.addr,labels,equates)),regCode(s)]; }
+    if(md && !isReg(s)) throw new Error('immediate-to-memory MOV not supported; use a register');
+    throw new Error('bad MOV operands');
+  }
+  if(m === 'LEA'){
+    if(a.length !== 2 || !isReg(a[0])) throw new Error('LEA reg, label');
+    const v = parseValue(a[1],labels,equates);
+    return [0x08,regCode(a[0]),lo(v),hi(v)];
+  }
+  if(Object.prototype.hasOwnProperty.call(BIN_RR,m) && a.length===2 && isReg(a[0]) && isReg(a[1])){
+    return [BIN_RR[m],regCode(a[0]),regCode(a[1]),0];
+  }
+  if(Object.prototype.hasOwnProperty.call(BIN_RI,m)){
+    if(!isReg(a[0])) throw new Error(m+' destination must be a register');
+    return [BIN_RI[m],regCode(a[0]),lo(parseValue(a[1],labels,equates)),hi(parseValue(a[1],labels,equates))];
+  }
+  if(Object.prototype.hasOwnProperty.call(BIN_RR,m)){
+    throw new Error(m+' needs two registers');
+  }
+  if(m === 'SHL' || m === 'SHR'){
+    if(!isReg(a[0])) throw new Error(m+' destination must be a register');
+    return [m === 'SHL' ? 0x23 : 0x24, regCode(a[0]), parseValue(a[1],labels,equates) & 0xff, 0];
+  }
+  if(Object.prototype.hasOwnProperty.call(ONE_REG,m)){
+    if(!isReg(a[0])) throw new Error(m+' needs a register');
+    return [ONE_REG[m],regCode(a[0]),0,0];
+  }
+  if(Object.prototype.hasOwnProperty.call(JUMP_OPS,m)){
+    const v = parseValue(a[0],labels,equates);
+    return [JUMP_OPS[m],lo(v),hi(v),0];
+  }
+  if(m === 'INT') return [0x60,parseValue(a[0],labels,equates) & 0xff,0,0];
+  if(m === 'IN') return [0x50,regCode(a[0]),parseValue(a[1],labels,equates) & 0xff,0];
+  if(m === 'OUT') return [0x51,parseValue(a[0],labels,equates) & 0xff,regCode(a[1]),0];
+  if(Object.prototype.hasOwnProperty.call(NO_ARG,m)) return [NO_ARG[m],0,0,0];
+  throw new Error('unknown instruction: '+m);
+}
+function cleanAsmLine(line){
+  const i = line.indexOf(';');
+  return (i>=0 ? line.slice(0,i) : line).trim();
+}
+function assemble(src){
+  const raw = src.split(/\r?\n/).map(cleanAsmLine);
+  const lines = [];
+  for(let i=0;i<raw.length;i++){
+    if(!raw[i]) continue;
+    lines.push({text:raw[i], line:i+1});
+  }
+  const labels={}, equates={};
+  let base=null, cur=0;
+  const sized=[];
+  for(const L of lines){
+    let t = L.text;
+    let lm;
+    while((lm = t.match(/^([A-Za-z_][A-Za-z0-9_]*):/))){
+      if(Object.prototype.hasOwnProperty.call(labels,lm[1])) throw new Error('duplicate label '+lm[1]);
+      labels[lm[1]] = cur;
+      t = t.slice(lm[0].length).trim();
+    }
+    if(!t) { sized.push({L,t:'',addr:cur,size:0}); continue; }
+    const parts = t.split(/\s+/), op = parts[0].toUpperCase();
+    const args = parts.slice(1).join(' ');
+    const addr = cur;
+    let size = 0;
+    if(op === 'ORG'){
+      cur = parseValue(args,labels,equates);
+      if(base === null) base = cur;
+    } else if(op === 'EQU'){
+      const q = args.split(/\s+/);
+      equates[q[0]] = parseValue(q.slice(1).join(' '),labels,equates);
+    } else if(op === 'DB'){
+      size = splitArgs(args).reduce((n,x)=>n+parseByte(x,labels,equates).length,0);
+      cur += size;
+    } else if(op === 'DW'){
+      size = splitArgs(args).length * 2;
+      cur += size;
+    } else if(op === 'RESB'){
+      size = parseValue(args,labels,equates);
+      cur += size;
+    } else if(op === 'PAD'){
+      const q = splitArgs(args);
+      const target = base + parseValue(q[0],labels,equates);
+      size = Math.max(0,target-cur);
+      if(cur < target) cur = target;
+    } else {
+      size = 4;
+      cur += 4;
+    }
+    sized.push({L,t,addr,size});
+  }
+  if(base === null) base = 0;
+  if(base>=0x7C00){
+    for(const entry of sized){
+      let t=entry.t;
+      let lm=t.match(/^([A-Za-z_][A-Za-z0-9_]*):/);
+      while(lm){ t=t.slice(lm[0].length).trim(); lm=t.match(/^([A-Za-z_][A-Za-z0-9_]*):/); }
+      if(!t) continue;
+      const parts=t.split(/\s+/), op=parts[0].toUpperCase();
+      if(!Object.prototype.hasOwnProperty.call(JUMP_OPS,op)) continue;
+      const arg=splitArgs(parts.slice(1).join(' '))[0]||'0';
+      const target=parseValue(arg,labels,equates);
+      if(target<0x0100) throw new Error('BAD TARGET 0x'+hx(target,4)+' - missing ORG?');
+    }
+  }
+  cur = base;
+  const out = [];
+  function emit(bytes){
+    while(out.length < cur - base) out.push(0);
+    for(const b of bytes){ out.push(b & 0xff); cur++; }
+  }
+  for(const entry of sized){
+    let t = entry.t;
+    if(!t) continue;
+    let lm = t.match(/^([A-Za-z_][A-Za-z0-9_]*):/);
+    while((lm = t.match(/^([A-Za-z_][A-Za-z0-9_]*):/))) t = t.slice(lm[0].length).trim();
+    if(!t) continue;
+    const parts = t.split(/\s+/), op = parts[0].toUpperCase();
+    const args = parts.slice(1).join(' ');
+    if(op === 'ORG'){ cur = parseValue(args,labels,equates); continue; }
+    if(op === 'EQU') continue;
+    if(op === 'DB'){
+      for(const arg of splitArgs(args)) emit(parseByte(arg,labels,equates));
+      continue;
+    }
+    if(op === 'DW'){
+      for(const arg of splitArgs(args)){
+        const v = parseValue(arg,labels,equates);
+        emit([v & 0xff,(v >> 8) & 0xff]);
+      }
+      continue;
+    }
+    if(op === 'RESB'){ cur += parseValue(args,labels,equates); continue; }
+    if(op === 'PAD'){
+      const q = splitArgs(args);
+      const target = base + parseValue(q[0],labels,equates);
+      const fill = q.length > 1 ? (parseValue(q[1],labels,equates) & 0xff) : 0;
+      while(cur < target) emit([fill]);
+      continue;
+    }
+    const bytes = encodeInst(op, splitArgs(args), labels, equates);
+    emit(bytes);
+  }
+  const listing=[];
+  for(const e of sized){
+    if(!e.t || !e.size) continue;
+    const rel=e.addr-base;
+    const bytes=Array.from(out.slice(rel,rel+e.size)).map(b=>hx(b,2)).join(' ');
+    const p=e.t.split(/\s+/);
+    listing.push({addr:e.addr,bytes:bytes,mnemonic:p[0].toUpperCase(),operands:p.slice(1).join(' '),source:e.L.text,line:e.L.line,size:e.size});
+  }
+  return {bytes:new Uint8Array(out), labels:labels, origin:base, size:out.length, listing:listing, source:src};
+}
+/* ============================================================
+   DEMO PROGRAMS WRITTEN IN THE TEACHING ASSEMBLY LANGUAGE
+   ============================================================ */
+const SRC_TINY = `; TINY HELLO BOOT SECTOR - good first program
+ORG 0x7C00
+start:
+  MOV AX, 0x0100      ; AH=1 -> BIOS clear screen
+  INT 0x10
+  MOV BX, msg
+  MOV AX, 0x0001      ; syscall 1 = print NUL-terminated string at BX
+  INT 0x80
+done:
+  JMP done
+msg: DB "HELLO FROM A 512 BYTE BOOT SECTOR!", 13, 10, 0
+PAD 510, 0
+DW 0xAA55
+`;
+
+const SRC_BOOT = `; STAGE 1 BOOTLOADER - loads sector 1 into 0x7E00
+ORG 0x7C00
+start:
+  MOV AX, 0x0100      ; clear screen
+  INT 0x10
+  MOV BX, msg
+  CALL printStr
+  MOV AX, 0x0200      ; AH=2, AL=drive 0
+  MOV BX, 0x7E00      ; destination
+  MOV CX, 1           ; LBA 1 = stage 2
+  MOV DX, 2           ; 2 sectors (stage2 + kernel headroom)
+  INT 0x13            ; BIOS disk read
+  JC fail
+  JMP 0x7E00
+fail:
+  MOV BX, failMsg
+  CALL printStr
+  HLT
+
+printStr:
+  PUSH AX
+  MOV AX, 0x0001      ; syscall 1 = print NUL-terminated string at BX
+  INT 0x80
+  POP AX
+  RET
+
+msg:     DB "PC-16 BIOS: loading stage 2...", 13, 10, 0
+failMsg: DB "Disk read failed.", 13, 10, 0
+PAD 510, 0
+DW 0xAA55
+`;
+
+const SRC_STAGE2 = `; STAGE 2 LOADER - loads kernel into 0x8000
+ORG 0x7E00
+start:
+  MOV AX, 0x0200      ; read drive 0
+  MOV BX, 0x8000
+  MOV CX, 2           ; kernel starts at LBA 2
+  MOV DX, 8           ; load 8 sectors = 4096 bytes
+  INT 0x13
+  JC fail
+  MOV SP, 0x7BFF      ; stack below video area
+  STI                 ; allow timer/keyboard IRQs
+  JMP 0x8000
+fail:
+  HLT
+`;
+
+const SRC_KERNEL = `; PC-16 MINI UNIX-STYLED SHELL
+ORG 0x8000
+start:
+  MOV SP, 0x7BFF
+  STI
+  MOV AX, 0x0007
+  INT 0x80
+  MOV BX, banner
+  CALL printStr
+  MOV BX, motd
+  CALL printStr
+
+shell:
+  MOV BX, prompt
+  CALL printStr
+  CALL readLine
+  MOV SI, lineBuf
+  CALL skipSpaces
+  MOV BP, SI
+  MOV BX, BP
+  MOV CX, cmd_help
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_help
+  MOV BX, BP
+  MOV CX, cmd_ls
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_ls
+  MOV BX, BP
+  MOV CX, cmd_cat
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_cat
+  MOV BX, BP
+  MOV CX, cmd_echo
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_echo
+  MOV BX, BP
+  MOV CX, cmd_clear
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_clear
+  MOV BX, BP
+  MOV CX, cmd_ps
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_ps
+  MOV BX, BP
+  MOV CX, cmd_time
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_time
+  MOV BX, BP
+  MOV CX, cmd_hello
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_hello
+  MOV BX, BP
+  MOV CX, cmd_reboot
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_reboot
+  MOV BX, unknown
+  CALL printStr
+  JMP shell_next
+
+do_help:
+  MOV BX, helpText
+  CALL printStr
+  JMP shell_next
+do_ls:
+  MOV BX, lsText
+  CALL printStr
+  JMP shell_next
+do_cat:
+  MOV BX, catText
+  CALL printStr
+  JMP shell_next
+do_ps:
+  MOV BX, psText
+  CALL printStr
+  JMP shell_next
+do_clear:
+  MOV AX, 0x0007
+  INT 0x80
+  JMP shell_next
+do_time:
+  MOV AX, 0x0006
+  INT 0x80
+  CALL printHex
+  MOV BX, newline
+  CALL printStr
+  JMP shell_next
+do_hello:
+  MOV BX, helloText
+  CALL printStr
+  JMP shell_next
+do_reboot:
+  MOV AL, 0
+  OUT 0xFE, AL
+  HLT
+do_echo:
+  MOV DI, SI
+ec_skip1:
+  MOV DX, [DI]
+  MOV AL, DL
+  TEST AL, AL
+  JE ec_end
+  CMP AL, 32
+  JE ec_skip2
+  INC DI
+  JMP ec_skip1
+ec_skip2:
+  MOV DX, [DI]
+  MOV AL, DL
+  CMP AL, 32
+  JNE ec_print
+  INC DI
+  JMP ec_skip2
+ec_print:
+  MOV BX, DI
+  CALL printStr
+ec_end:
+  MOV BX, newline
+  CALL printStr
+shell_next:
+  JMP shell
+
+; print NUL-terminated string at BX
+printStr:
+  PUSH AX
+  MOV AX, 0x0001      ; syscall 1 = print NUL-terminated string at BX
+  INT 0x80
+  POP AX
+  RET
+
+; read a line into lineBuf. BIOS syscall 9 owns echo + Backspace.
+readLine:
+  PUSH BX
+  MOV BX, lineBuf
+  MOV AX, 0x0009
+  INT 0x80
+  POP BX
+  RET
+
+; skip spaces at SI
+skipSpaces:
+ss_loop:
+  MOV DX, [SI]
+  MOV AL, DL
+  CMP AL, 32
+  JE ss_space
+  CMP AL, 13
+  JE ss_space
+  CMP AL, 10
+  JE ss_space
+  JMP ss_done
+ss_space:
+  INC SI
+  JMP ss_loop
+ss_done:
+  RET
+
+; BX = line token, CX = command, AX = 1 when token matches
+matchCmd:
+  PUSH BX
+  PUSH CX
+  PUSH SI
+  PUSH DI
+  PUSH DX
+  MOV SI, BX
+  MOV DI, CX
+mc_loop:
+  MOV DX, [SI]
+  MOV AL, DL
+  CMP AL, 32
+  JG mc_char
+  JMP mc_endline
+mc_char:
+  MOV DX, [DI]
+  CMP AL, DL
+  JNE mc_no
+  INC SI
+  INC DI
+  JMP mc_loop
+mc_endline:
+  MOV DX, [DI]
+  MOV AL, DL
+  TEST AL, AL
+  JNE mc_no
+mc_yes:
+  MOV AX, 1
+  JMP mc_done
+mc_no:
+  MOV AX, 0
+mc_done:
+  POP DX
+  POP DI
+  POP SI
+  POP CX
+  POP BX
+  RET
+
+; print AX as four hex digits
+printHex:
+  PUSH AX
+  PUSH BX
+  PUSH CX
+  PUSH DX
+  MOV BP, AX
+  MOV CX, 4
+ph_loop:
+  MOV DX, BP
+  SHR DX, 12
+  AND DX, 0x000F
+  MOV BX, hexDigits
+  ADD BX, DX
+  MOV DX, [BX]
+  MOV BL, DL
+  MOV AX, 0x0002
+  INT 0x80
+  SHL BP, 4
+  LOOP ph_loop
+  POP DX
+  POP CX
+  POP BX
+  POP AX
+  RET
+
+banner:    DB "PC-16 SIM OS 0.1", 13, 10, "HELLO WORLD", 13, 10, 0
+motd:      DB "A tiny teaching kernel. Type help.", 13, 10, 0
+prompt:    DB "> ", 0
+newline:   DB 13, 10, 0
+unknown:   DB "unknown command", 13, 10, 0
+helpText:  DB "help  ls  cat  echo  clear  ps  time  hello  reboot", 13, 10, 0
+lsText:    DB "/etc/motd  /bin/sh  /bin/hello", 13, 10, 0
+catText:   DB "Welcome to PC-16 - gate-level teaching machine.", 13, 10, 0
+psText:    DB "PID  NAME   STATE", 13, 10, "1    sh     running", 13, 10, "2    idle   sleeping", 13, 10, 0
+helloText: DB "Hello from user space!", 13, 10, 0
+hexDigits: DB "0123456789ABCDEF"
+cmd_help:  DB "help", 0
+cmd_ls:    DB "ls", 0
+cmd_cat:   DB "cat", 0
+cmd_echo:  DB "echo", 0
+cmd_clear: DB "clear", 0
+cmd_ps:    DB "ps", 0
+cmd_time:  DB "time", 0
+cmd_hello: DB "hello", 0
+cmd_reboot:DB "reboot", 0
+lineBuf:   RESB 80
+`;
+
+const SRC_BIGOS = `; PC-16 TEACHING OS 0.2 - additive deluxe shell
+; Assembled size is checked at boot: must be <= 1024 bytes.
+ORG 0x8000
+start:
+  MOV SP, 0x7BFF
+  STI
+  MOV AX, 0x0007
+  INT 0x80
+  MOV BX, banner
+  CALL printStr
+  MOV BX, motd
+  CALL printStr
+
+shell:
+  MOV BX, prompt
+  CALL printStr
+  CALL readLine
+  MOV SI, lineBuf
+  CALL skipSpaces
+  MOV BP, SI
+  MOV BX, BP
+  MOV CX, cmd_help
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_help
+  MOV BX, BP
+  MOV CX, cmd_echo
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_echo
+  MOV BX, BP
+  MOV CX, cmd_clear
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_clear
+  MOV BX, BP
+  MOV CX, cmd_time
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_time
+  MOV BX, BP
+  MOV CX, cmd_ver
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_ver
+  MOV BX, BP
+  MOV CX, cmd_calc
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_calc
+  MOV BX, BP
+  MOV CX, cmd_hello
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_hello
+  MOV BX, BP
+  MOV CX, cmd_reboot
+  CALL matchCmd
+  TEST AX, AX
+  JNE do_reboot
+  MOV BX, unknown
+  CALL printStr
+  JMP shell_next
+
+do_help:
+  MOV BX, helpText
+  CALL printStr
+  JMP shell_next
+do_echo:
+  MOV DI, BP         ; command-token start
+ec_s1:
+  MOV DX, [DI]
+  MOV AL, DL
+  TEST AL, AL
+  JE ec_end
+  CMP AL, 32
+  JE ec_s2
+  INC DI
+  JMP ec_s1
+ec_s2:
+  MOV DX, [DI]
+  MOV AL, DL
+  CMP AL, 32
+  JNE ec_print
+  INC DI
+  JMP ec_s2
+ec_print:
+  MOV BX, DI
+  CALL printStr
+ec_end:
+  MOV BX, newline
+  CALL printStr
+  JMP shell_next
+do_clear:
+  MOV AX, 0x0007
+  INT 0x80
+  JMP shell_next
+do_time:
+  MOV AX, 0x0006
+  INT 0x80
+  CALL printHex
+  MOV BX, newline
+  CALL printStr
+  JMP shell_next
+do_ver:
+  MOV BX, verText
+  CALL printStr
+  JMP shell_next
+do_hello:
+  MOV BX, helloText
+  CALL printStr
+  JMP shell_next
+do_reboot:
+  MOV AL, 0
+  OUT 0xFE, AL
+  HLT
+do_calc:
+  MOV SI, BP         ; start of token
+  ADD SI, 4          ; skip "calc"
+  CALL skipSpaces
+  CALL getByte       ; AL = first byte
+  MOV CL, AL         ; save first byte (getByte uses BL as scratch)
+  CALL skipSpaces
+  CALL getByte       ; AL = second byte
+  ADD AL, CL         ; live gate-ALU addition
+  MOV AH, 0
+  CALL printHex
+  MOV BX, newline
+  CALL printStr
+shell_next:
+  JMP shell
+
+; print NUL-terminated string at BX
+printStr:
+  PUSH AX
+  MOV AX, 0x0001
+  INT 0x80
+  POP AX
+  RET
+
+; BIOS line editor owns echo and Backspace
+readLine:
+  PUSH BX
+  MOV BX, lineBuf
+  MOV AX, 0x0009
+  INT 0x80
+  POP BX
+  RET
+
+skipSpaces:
+ss_loop:
+  MOV DX, [SI]
+  MOV AL, DL
+  CMP AL, 32
+  JE ss_space
+  CMP AL, 13
+  JE ss_space
+  CMP AL, 10
+  JE ss_space
+  RET
+ss_space:
+  INC SI
+  JMP ss_loop
+
+; BX = line token, CX = command; AX = 1 when token matches
+matchCmd:
+  PUSH BX
+  PUSH CX
+  PUSH SI
+  PUSH DI
+  MOV SI, BX
+  MOV DI, CX
+mc_loop:
+  MOV DX, [SI]
+  MOV AL, DL
+  CMP AL, 32
+  JG mc_char
+  JMP mc_endline
+mc_char:
+  MOV DX, [DI]
+  CMP AL, DL
+  JNE mc_no
+  INC SI
+  INC DI
+  JMP mc_loop
+mc_endline:
+  MOV DX, [DI]
+  MOV AL, DL
+  TEST AL, AL
+  JNE mc_no
+mc_yes:
+  MOV AX, 1
+  JMP mc_done
+mc_no:
+  MOV AX, 0
+mc_done:
+  POP DI
+  POP SI
+  POP CX
+  POP BX
+  RET
+
+; print AL as two hex digits
+printHex:
+  MOV BP, AX
+  MOV DX, BP
+  SHR DX, 4
+  AND DX, 0x000F
+  MOV AL, DL
+  CALL putNib
+  MOV DX, BP
+  AND DX, 0x000F
+  MOV AL, DL
+  CALL putNib
+  RET
+putNib:
+  PUSH BX
+  MOV BX, hexDigits
+  ADD BX, AX
+  MOV DX, [BX]
+  MOV BL, DL
+  MOV AX, 0x0002
+  INT 0x80
+  POP BX
+  RET
+
+; read two uppercase hex digits at SI into AL
+getByte:
+  CALL hexNib
+  MOV BL, AL
+  CALL hexNib
+  SHL BL, 4
+  OR BL, AL
+  MOV AL, BL
+  RET
+hexNib:
+  LODSB
+  CMP AL, 48
+  JL hn_bad
+  CMP AL, 57
+  JG hn_a
+  SUB AL, 48
+  RET
+hn_a:
+  CMP AL, 65
+  JL hn_bad
+  CMP AL, 70
+  JG hn_bad
+  SUB AL, 55
+  RET
+hn_bad:
+  MOV AL, 0
+  RET
+
+banner:    DB "PC-16 TEACHING OS 0.2", 13, 10, 0
+motd:      DB "help / calc 12 34", 13, 10, 0
+prompt:    DB "> ", 0
+newline:   DB 13, 10, 0
+unknown:   DB "unknown command", 13, 10, 0
+helpText:  DB "help echo clear time ver calc hello reboot", 13, 10, 0
+verText:   DB "PC-16 OS 0.2", 13, 10, 0
+helloText: DB "Hello, user!", 13, 10, 0
+hexDigits: DB "0123456789ABCDEF"
+cmd_help:  DB "help", 0
+cmd_echo:  DB "echo", 0
+cmd_clear: DB "clear", 0
+cmd_time:  DB "time", 0
+cmd_ver:   DB "ver", 0
+cmd_calc:  DB "calc", 0
+cmd_hello: DB "hello", 0
+cmd_reboot:DB "reboot", 0
+lineBuf:   RESB 80
+`;
+
+const SRC_BIOS_STUB = `; BIOS RESET STUB (executed from ROM)
+ORG 0xFF00
+reset:
+  CLI
+  MOV SP, 0x7BFF
+  STI
+  INT 0x19
+  HLT
+`;
+
+const SOURCES = {tiny:SRC_TINY, boot:SRC_BOOT, stage2:SRC_STAGE2, kernel:SRC_KERNEL, bigos:SRC_BIGOS};
+/* ============================================================
+   SCREEN, DISK IMAGES, MEMORY/CACHE, PERIPHERALS, BIOS
+   ============================================================ */
+screen = {
+  mode:'text', cursorX:0, cursorY:0, text:[], pixels:new Uint8Array(320*200), audit:[],
+  reset(){ this.mode='text'; this.cursorX=0; this.cursorY=0; this.text=new Array(2000).fill(null).map(()=>({ch:32,color:7})); this.pixels.fill(0); this.audit=[]; },
+  auditPush(code){
+    this.audit.push({seq:++diagSeq,code:hx(code,2),ascii:(code>=32&&code<127)?String.fromCharCode(code):'.',x:this.cursorX,y:this.cursorY});
+    if(this.audit.length>512) this.audit.shift();
+  },
+  clear(color){ color = color || 7; this.text=new Array(2000).fill(null).map(()=>({ch:32,color:color})); this.pixels.fill(color & 3); this.cursorX=0; this.cursorY=0; this.audit=[]; },
+  scroll(){ this.text.splice(0,80); for(let i=0;i<80;i++) this.text.push({ch:32,color:7}); this.cursorY=24; },
+  putChar(code){
+    code &= 0xff;
+    this.auditPush(code);
+    if(code===13){ this.cursorX=0; return; }
+    if(code===10){ this.cursorY++; if(this.cursorY>24) this.scroll(); return; }
+    if(code===8){ if(this.cursorX>0) this.cursorX--; return; }
+    if(code<32) return;
+    const idx=this.cursorY*80+this.cursorX;
+    if(this.text[idx]) this.text[idx].ch=code;
+    this.cursorX++;
+    if(this.cursorX>=80){ this.cursorX=0; this.cursorY++; if(this.cursorY>24) this.scroll(); }
+  },
+  write(str){ for(const ch of String(str)) this.putChar(ch.charCodeAt(0)); },
+  setPixel(x,y,color){
+    x=x&511; y=y&255;
+    if(x<320 && y<200) this.pixels[y*320+x]=color&3;
+    else { const idx=Math.floor(y/16)*80+Math.floor(x/8); if(this.text[idx]){ this.text[idx].ch=219; this.text[idx].color=color&7; } }
+  },
+  line(x0,y0,x1,y1,color){
+    let dx=Math.abs(x1-x0), dy=Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1, err=dx-dy;
+    while(true){
+      this.setPixel(x0,y0,color);
+      if(x0===x1 && y0===y1) break;
+      const e2=2*err;
+      if(e2>-dy){ err-=dy; x0+=sx; }
+      if(e2<dx){ err+=dx; y0+=sy; }
+    }
+  },
+  rect(x,y,w,h,color){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) this.setPixel(x+i,y+j,color); }
+};
+screen.reset();
+
+/* Noise-free screen helpers: these keep output visible even when the readLine
+   spin pushes hundreds of SYSCALL records into the rolling event log. */
+function diagScreenRows(start,count){
+  start=start||0; count=count||4;
+  const out=[];
+  for(let y=start;y<start+count;y++){
+    out.push(screen.text.slice(y*80,y*80+80).map(c=>String.fromCharCode(c.ch)).join('').replace(/\s+$/,''));
+  }
+  return out;
+}
+function diagScreenAudit(n){ return screen.audit.slice(-(n||80)); }
+window.screenSnapshot=()=>({version:BOOT_CHAIN_VERSION,rows:diagScreenRows(0,6),cursor:[screen.cursorX,screen.cursorY],audit:diagScreenAudit(80),keyboard:{buffer:keyboard.buffer.slice().map(v=>hx(v,2)),last:keyboardLast,typedLine:typedLine}});
+window.keyState=()=>({
+  version:BOOT_CHAIN_VERSION,
+  active:document.activeElement?document.activeElement.id:null,
+  running:running,
+  halted:cpu?cpu.halted:null,
+  ip:cpu?hx(cpu.ip,4):null,
+  buffer:keyboard.buffer.slice().map(v=>hx(v,2)),
+  last:keyboardLast,
+  typedLine:typedLine,
+  sysReadLine:sysReadLine?{dest:hx(sysReadLine.dest,4),len:sysReadLine.len}:null,
+  keys:diagOrderedLog().filter(r=>r.kind==='KEY_INPUT').slice(-6),
+  returns:diagOrderedLog().filter(r=>r.kind==='KEY_RETURN').slice(-6),
+  lines:diagOrderedLog().filter(r=>r.kind==='READLINE').slice(-3)
+});
+window.circuitState=()=>({
+  version:BOOT_CHAIN_VERSION,
+  viewMode:viewMode,
+  circuitMode:circuitMode,
+  circuitBit:circuitBit,
+  lastAluOp:lastAluOp,
+  cpu:cpu?{
+    ip:hx(cpu.ip,4),lastOp:hx(cpu.lastOp,2),lastOpAt:hx(cpu.lastOpAt,4),
+    opName:OP_NAMES[cpu.lastOp]||('??'+hx(cpu.lastOp,2)),
+    control:cpu.lastControl,
+    source:diagSourceFor(cpu.lastOpAt)
+  }:null,
+  path:circuitCpuPath.slice(),
+  signals:signalRecent(16)
+});
+window.bigOsState=()=>{
+  const out={
+    version:BOOT_CHAIN_VERSION,
+    patchLevel:'echo-bp-fit',
+    maxBytes:1024,
+    origin:'8000',
+    commands:['help','echo','clear','time','ver','calc','hello','reboot'],
+    bootResult:bigOsBootResult,
+    rebootCount:rebootCount
+  };
+  try{
+    const k=bigOsAsm || assemble(SRC_BIGOS);
+    out.assembled={
+      bytes:k.bytes.length,
+      origin:hx(k.origin,4),
+      sourceLines:SRC_BIGOS.trim().split(/\r?\n/).length,
+      labels:{banner:k.labels.banner,motd:k.labels.motd,prompt:k.labels.prompt,lineBuf:k.labels.lineBuf}
+    };
+  }catch(e){ out.assembledError=e.message; }
+  return out;
+};
+window.bootCmdDiag=()=>{
+  const buf=bigOsAsm && bigOsAsm.labels.lineBuf!==undefined ? bigOsAsm.labels.lineBuf : null;
+  return {
+    version:BOOT_CHAIN_VERSION,
+    patchLevel:'echo-bp-fit',
+    rebootCount:rebootCount,
+    drive:selectedBootDrive,
+    running:running,
+    halted:cpu?cpu.halted:null,
+    ip:cpu?hx(cpu.ip,4):null,
+    lineBuf:buf===null?null:Array.from({length:16},(_,i)=>hx(readByte(buf+i),2)),
+    sysReadLine:sysReadLine?{dest:hx(sysReadLine.dest,4),len:sysReadLine.len}:null,
+    rows:diagScreenRows(0,5),
+    bootLog:bootLog.slice(-12)
+  };
+};
+
+function makeDisk(sectors, name){ return {name:name, data:new Uint8Array(sectors*SECTOR), sectors:sectors}; }
+function ensureDisks(){ disks = [makeDisk(1440,'FLOPPY'), makeDisk(8192,'HDD')]; diskLayout = {}; }
+function clearDiskLayout(drive){
+  const prefix=drive+':';
+  for(const k of Object.keys(diskLayout)) if(k.startsWith(prefix)) delete diskLayout[k];
+}
+function setDiskLayout(drive,lba,label){ diskLayout[drive+':'+lba]=label; }
+function layoutLabel(drive,lba){ return diskLayout[drive+':'+lba] || ''; }
+function layoutLine(drive,lba){
+  const parts=[];
+  for(let i=0;i<10;i++){ const label=layoutLabel(drive,i); if(label) parts.push('LBA '+i+': '+label); }
+  const cur=layoutLabel(drive,lba);
+  if(lba>=10 && cur) parts.push('LBA '+lba+': '+cur);
+  return parts.length?parts.join(' | '):'LBA '+lba+': UNLABELED';
+}
+function sectorBytes(drive,lba){
+  const d=disks[drive]; if(!d || lba<0 || lba>=d.sectors) return null;
+  return d.data.subarray(lba*SECTOR,(lba+1)*SECTOR);
+}
+function writeSector(drive,lba,bytes){
+  const dst=sectorBytes(drive,lba); if(!dst) return false;
+  dst.fill(0);
+  const n=Math.min(SECTOR,bytes.length);
+  for(let i=0;i<n;i++) dst[i]=bytes[i]&0xff;
+  return true;
+}
+function diskRead(drive,lba,dest,count){
+  const d=disks[drive]; if(!d || lba<0 || lba+count>d.sectors) return false;
+  for(let s=0;s<count;s++){
+    const src=d.data.subarray((lba+s)*SECTOR,(lba+s+1)*SECTOR);
+    for(let i=0;i<SECTOR;i++) writeByte((dest+s*SECTOR+i)&0xffff,src[i]);
+  }
+  return true;
+}
+function diskWrite(drive,lba,src,count){
+  const d=disks[drive]; if(!d || lba<0 || lba+count>d.sectors) return false;
+  for(let s=0;s<count;s++) for(let i=0;i<SECTOR;i++) d.data[(lba+s)*SECTOR+i]=readByte((src+s*SECTOR+i)&0xffff);
+  return true;
+}
+
+cache = {lineCount:256,lineSize:16,tag:new Uint8Array(256),valid:new Uint8Array(256),data:new Uint8Array(4096),hits:0,misses:0};
+function cacheReadByte(addr){
+  const idx=(addr>>4)&0xff, tag=addr>>8, off=addr&15;
+  if(cache.valid[idx] && cache.tag[idx]===tag){ cache.hits++; ctrlNet.cacheHit.set(1); }
+  else{
+    cache.misses++; ctrlNet.cacheHit.set(0);
+    cache.valid[idx]=1; cache.tag[idx]=tag;
+    for(let i=0;i<16;i++) cache.data[idx*16+i]=mem[((addr&0xfff0)+i)&0xffff];
+  }
+  metric.memReads++;
+  heatMap[(addr>>10)&63]++;
+  return cache.data[idx*16+off];
+}
+function cacheWriteByte(addr,value){
+  metric.memWrites++;
+  heatMap[(addr>>10)&63]++;
+  mem[addr]=value&0xff;
+  const idx=(addr>>4)&0xff, tag=addr>>8, off=addr&15;
+  if(cache.valid[idx] && cache.tag[idx]===tag){
+    cache.hits++; ctrlNet.cacheHit.set(1); cache.data[idx*16+off]=value&0xff;
+  } else {
+    cache.misses++; ctrlNet.cacheHit.set(0);
+    cache.valid[idx]=1; cache.tag[idx]=tag;
+    for(let i=0;i<16;i++) cache.data[idx*16+i]=mem[((addr&0xfff0)+i)&0xffff];
+  }
+}
+function readByte(addr){
+  addr &= 0xffff;
+  if(addr>=0xC000 && addr<0xD000) return 0;
+  return cacheReadByte(addr);
+}
+function writeByte(addr,value){
+  addr &= 0xffff;
+  if(addr>=0xE000) return;
+  if(addr>=0xC000 && addr<0xD000) return;
+  cacheWriteByte(addr,value);
+}
+function memWriteDirect(addr,value){ mem[addr&0xffff]=value&0xff; }
+function read16(addr){ return readByte(addr) | (readByte(addr+1)<<8); }
+function write16(addr,value){ writeByte(addr,value&0xff); writeByte(addr+1,(value>>8)&0xff); }
+
+keyboard = {buffer:[], irqSeen:0};
+pic = {
+  mask:0, pending:[], inService:[],
+  reset(){ this.mask=0; this.pending=[]; this.inService=[]; ctrlNet.irq0.set(0); ctrlNet.irq1.set(0); },
+  raise(irq){
+    if((this.mask>>irq)&1) return;
+    this.pending[irq]=true;
+    if(irq===0) ctrlNet.irq0.set(1);
+    if(irq===1) ctrlNet.irq1.set(1);
+  },
+  eoi(irq){ if(irq>=0 && irq<16) this.inService[irq]=false; if(irq===0) ctrlNet.irq0.set(0); if(irq===1) ctrlNet.irq1.set(0); }
+};
+pit = {
+  divider:12000, counter:0, ticks:0,
+  reset(){ this.divider=12000; this.counter=0; this.ticks=0; },
+  tick(){
+    this.counter++;
+    if(this.counter>=this.divider){ this.counter=0; this.ticks++; metric.irqs++; pic.raise(0); }
+  }
+};
+function syncTypedInput(){
+  const key=document.getElementById('keyInput');
+  if(key && key.value!==typedLine) key.value=typedLine;
+}
+function updateKeyStatus(){
+  const el=document.getElementById('keyStatus');
+  if(!el) return;
+  const key=document.getElementById('keyInput');
+  const focused=!!(key && document.activeElement===key);
+  const last=keyboardLast?keyboardLast.code+'/'+keyboardLast.ascii:'--';
+  el.textContent=(focused?'FOCUS':'NO FOCUS')+' · '+(running?'RUN':'STOP')+' · BUF '+keyboard.buffer.length+' · LAST '+last;
+}
+function pushKey(code,source){
+  code &= 0xff;
+  keyboard.buffer.push(code);
+  if(keyboard.buffer.length>16) keyboard.buffer.shift();
+  const ascii=(code>=32&&code<127)?String.fromCharCode(code):(code===13?'CR':code===8?'BS':'.');
+  keyboardLast={code:hx(code,2),ascii:ascii,source:source||''};
+  diagPush('KEY_INPUT',{code:hx(code,2),ascii:ascii,source:source||null,running:running,halted:cpu?cpu.halted:null,buffer:keyboard.buffer.length});
+  if(!running && SIM_DEBUG) console.warn('[SIM] KEY_INPUT while CPU paused',{code:hx(code,2),ascii:ascii,buffer:keyboard.buffer.length});
+  syncTypedInput();
+  updateKeyStatus();
+  pic.raise(1);
+}
+const ioPorts = {};
+function outPort(port,value){
+  port &= 0xff; value &= 0xff;
+  ioPorts[port]=value;
+  if(port===0x20){ pic.eoi(0); pic.eoi(1); }
+  else if(port===0x21){ pic.mask=value; }
+  else if(port===0x40){ pit.divider=(pit.divider&0xff00)|value; }
+  else if(port===0x41){ pit.divider=(pit.divider&0x00ff)|(value<<8); if(pit.divider<1) pit.divider=1; }
+  else if(port===0xFE){
+    rebootCount++;
+    diagPush('REBOOT_PORT',{count:rebootCount,drive:selectedBootDrive});
+    setTimeout(()=>{ resetMachine(false); bootDrive(selectedBootDrive); },0);
+  }
+}
+function inPort(port){
+  port &= 0xff;
+  if(port===0x60) return keyboard.buffer.length ? keyboard.buffer.shift() : 0;
+  if(port===0x21) return pic.mask;
+  if(port===0x40) return pit.divider&0xff;
+  if(port===0x41) return (pit.divider>>8)&0xff;
+  return ioPorts[port] || 0;
+}
+
+const bios = {handlerAt:{}, handlerTargets:{}};
+function vectorTarget(vec){ return 0xE000 + (vec*4); }
+function installIVT(){
+  bios.handlerAt={}; bios.handlerTargets={};
+  for(let v=0;v<32;v++){
+    const t=vectorTarget(v);
+    memWriteDirect(v*4,t&0xff); memWriteDirect(v*4+1,(t>>8)&0xff);
+    memWriteDirect(v*4+2,0); memWriteDirect(v*4+3,0);
+    bios.handlerAt[t]=v; bios.handlerTargets[v]=t;
+  }
+  for(let v=0x80;v<0x81;v++){
+    const t=vectorTarget(v);
+    memWriteDirect(v*4,t&0xff); memWriteDirect(v*4+1,(t>>8)&0xff);
+    memWriteDirect(v*4+2,0); memWriteDirect(v*4+3,0);
+    bios.handlerAt[t]=v; bios.handlerTargets[v]=t;
+  }
+  const stub=[0x63,0,0,0, 0x02,0x07,0xFF,0x7B, 0x62,0,0,0, 0x60,0x19,0,0, 0x01,0,0,0];
+  for(let i=0;i<stub.length;i++) memWriteDirect(0xFF00+i,stub[i]);
+  memWriteDirect(0xFFFE,0x00); memWriteDirect(0xFFFF,0xFF);
+}
+function biosVideo(){
+  const ax=cpu.readReg(0), ah=(ax>>8)&0xff, al=ax&0xff;
+  diagPush('BIOS_VIDEO',{ax:hx(ax,4),ah:hx(ah,2),al:hx(al,2),mode:screen.mode});
+  if(ah===0){ screen.mode=al===1?'gfx':'text'; if(screen.mode==='gfx') screen.clear(0); }
+  else if(ah===1){ screen.clear(al||7); }
+  else if(ah===0x0E){ screen.putChar(al); }
+  else if(ah===0x0C){ screen.setPixel(cpu.readReg(2),cpu.readReg(3),al); }
+  else if(ah===0x0D){ screen.line(cpu.readReg(2),cpu.readReg(3),cpu.readReg(4),cpu.readReg(5),al); }
+  else if(ah===0x11){ screen.rect(cpu.readReg(2),cpu.readReg(3),cpu.readReg(4),cpu.readReg(5),al); }
+  cpu.iret();
+}
+function biosDisk(){
+  const ax=cpu.readReg(0), ah=(ax>>8)&0xff, drive=ax&0xff;
+  const dest=cpu.readReg(1), lba=cpu.readReg(2), count=cpu.readReg(3)||1;
+  diagPush('BIOS_DISK',{ax:hx(ax,4),ah:hx(ah,2),drive:hx(drive,2),dest:hx(dest,4),lba:hx(lba,4),count:hx(count,4)});
+  let ok=false;
+  if(ah===0){ ok=true; cpu.writeReg(8,0); traceLog.push('DISK RESET drive '+drive); }
+  else if(ah===2){
+    ok=diskRead(drive,lba,dest,count);
+    if(ok) cpu.writeReg(8,count); else cpu.writeReg(8,0);
+    traceLog.push('DISK READ drive '+drive+' LBA '+lba+' COUNT '+count+' '+(ok?'OK':'FAILED'));
+  }
+  else if(ah===3){
+    ok=diskWrite(drive,lba,dest,count);
+    if(ok) cpu.writeReg(8,count); else cpu.writeReg(8,0);
+    traceLog.push('DISK WRITE drive '+drive+' LBA '+lba+' COUNT '+count+' '+(ok?'OK':'FAILED'));
+  }
+  else { cpu.writeReg(8,0); traceLog.push('DISK BAD AH '+hx(ah,2)); }
+  if(traceLog.length>240) traceLog.shift();
+  diagPush('BIOS_DISK_RESULT',{ok:!!ok,AL:hx(cpu.readReg(8),2),CF:!ok});
+  cpu.setSavedFlag(CF_BIT,!ok);
+  cpu.iret();
+}
+function biosKeyboard(info){
+  const ax=cpu.readReg(0), ah=(ax>>8)&0xff;
+  diagPush('BIOS_KEYBOARD',{ax:hx(ax,4),ah:hx(ah,2),buffer:keyboard.buffer.slice(0,8).map(v=>hx(v,2))});
+  if(ah===1){
+    const has=keyboard.buffer.length>0;
+    cpu.writeReg(8,has?keyboard.buffer[0]:0);
+    cpu.setSavedFlag(ZF_BIT,!has);
+    cpu.iret();
+    return;
+  }
+  if(keyboard.buffer.length===0){
+    cpu.setSavedFlag(ZF_BIT,true);
+    cpu.iret();
+    cpu.ip=(info.returnIP-4)&0xffff;
+    return;
+  }
+  const ch=keyboard.buffer.shift();
+  cpu.writeReg(8,ch);
+  cpu.setSavedFlag(ZF_BIT,false);
+  cpu.iret();
+}
+function bootNow(){
+  const sec=sectorBytes(selectedBootDrive,0);
+  if(!sec || sec[510]!==0x55 || sec[511]!==0xAA) return false;
+  for(let i=0;i<SECTOR;i++) memWriteDirect(0x7C00+i,sec[i]);
+  cache.valid.fill(0);
+  bootTrace('BOOT SECTOR OK');
+  traceLog.push('BOOT: drive '+selectedBootDrive+' -> 0x7C00 (55 AA OK)');
+  return true;
+}
+function biosBoot(){
+  if(bootNow()){
+    cpu.iret();
+    cpu.halted=false; cpu.sleepTicks=0; cpu.ip=0x7C00; cpu.pendingHandler=null;
+  } else {
+    cpu.setSavedFlag(CF_BIT,true); cpu.iret();
+  }
+}
+function biosSyscall(info){
+  const ax=cpu.readReg(0), id=ax&0xffff;
+  if(id!==9) diagPush('SYSCALL',{id:hx(id,4),ax:hx(ax,4),BX:hx(cpu.readReg(1),4),BL:hx(cpu.readReg(9),2),SI:hx(cpu.readReg(4),4),DI:hx(cpu.readReg(5),4),returnIP:info?hx(info.returnIP,4):null});
+  if(id===1){
+    const start=cpu.readReg(1);
+    let addr=start, guard=0, text='';
+    while(guard++<4096){
+      const c=readByte(addr++);
+      if(!c) break;
+      screen.putChar(c);
+      text += (c>=32&&c<127)?String.fromCharCode(c):'.';
+    }
+    diagPush('PUTSTR',{addr:hx(start,4),len:text.length,text:text.slice(0,120)});
+    if(syscallTraceCount<8){ syscallTraceCount++; bootTrace('PUTSTR "'+text.slice(0,10)+'"'); }
+  } else if(id===2){
+    const ch=cpu.readReg(9);
+    screen.putChar(ch);
+    diagPush('PUTCHAR',{ch:hx(ch,2),ascii:(ch>=32&&ch<127)?String.fromCharCode(ch):'.',BX:hx(cpu.readReg(1),4),BL:hx(cpu.readReg(9),2),returnIP:info?hx(info.returnIP,4):null});
+    if(syscallTraceCount<8){ syscallTraceCount++; bootTrace('PUTCHAR '+hx(ch,2)); }
+  } else if(id===3){
+    if(keyboard.buffer.length===0){ cpu.iret(); cpu.ip=(info.returnIP-4)&0xffff; return; }
+    const ch=keyboard.buffer.shift();
+    cpu.writeReg(8,ch);
+    diagPush('KEY_RETURN',{mode:'char',code:hx(ch,2),ascii:(ch>=32&&ch<127)?String.fromCharCode(ch):'.',AL:hx(cpu.readReg(8),2),returnIP:info?hx(info.returnIP,4):null});
+  } else if(id===9){
+    // Syscall 9: BIOS-owned line editor. BX=dest, echoes keys, NUL terminates.
+    const dest=cpu.readReg(1);
+    if(!sysReadLine || sysReadLine.dest!==dest){
+      sysReadLine={dest:dest,len:0};
+      for(let i=0;i<80;i++) writeByte(dest+i,0);
+    }
+    let done=false;
+    while(sysReadLine.len<79){
+      if(keyboard.buffer.length===0){ cpu.iret(); cpu.ip=(info.returnIP-4)&0xffff; return; }
+      const ch=keyboard.buffer.shift();
+      diagPush('KEY_RETURN',{mode:'line',code:hx(ch,2),ascii:(ch>=32&&ch<127)?String.fromCharCode(ch):(ch===13?'CR':ch===8?'BS':'.'),len:sysReadLine.len,returnIP:info?hx(info.returnIP,4):null});
+      if(ch===13 || ch===10){
+        screen.putChar(13); screen.putChar(10);
+        done=true;
+        break;
+      }
+      if(ch===8){
+        if(sysReadLine.len>0){ sysReadLine.len--; screen.putChar(8); }
+        continue;
+      }
+      if(ch<32) continue;
+      writeByte(sysReadLine.dest+sysReadLine.len,ch);
+      sysReadLine.len++;
+      screen.putChar(ch);
+    }
+    writeByte(sysReadLine.dest+sysReadLine.len,0);
+    cpu.writeReg(8,sysReadLine.len);
+    diagPush('READLINE',{dest:hx(sysReadLine.dest,4),len:sysReadLine.len,done:!!done,text:diagBytes(Array.from({length:Math.min(sysReadLine.len,24)},(_,i)=>readByte(sysReadLine.dest+i)),24)});
+    sysReadLine=null;
+  } else if(id===4){
+    cpu.writeReg(8,0);
+  } else if(id===5){
+    cpu.haltReason='BIOS SHUTDOWN'; cpu.halted=true; cpu.writeReg(8,0);
+  } else if(id===6){
+    cpu.writeReg(8,pit.ticks);
+  } else if(id===7){
+    screen.clear(7); cpu.writeReg(8,0);
+  } else if(id===8){
+    cpu.sleepTicks=cpu.readReg(1); cpu.writeReg(8,cpu.sleepTicks);
+  } else {
+    cpu.writeReg(8,0xffff);
+  }
+  cpu.iret();
+}
+function guardBiosReturn(vec,info){
+  if(vec===0x19) return;
+  const wait=(vec===0x16 || vec===0x80);
+  const ok=(cpu.ip===info.returnIP || (wait && cpu.ip===((info.returnIP-4)&0xffff)));
+  if(!ok){
+    bootTrace('RETURN CORRECTED '+hx(cpu.ip,4)+' -> '+hx(info.returnIP,4));
+    diagPush('GUARD',{vec:hx(vec,2),actual:hx(cpu.ip,4),expected:hx(info.returnIP,4),corrected:true});
+    cpu.ip=info.returnIP;
+  }
+  if(vec===0x10 && info.returnIP>=0x7C00 && info.returnIP<0x7E00 && !bootStage1VideoDone){
+    bootStage1VideoDone=true;
+    bootTrace('INT 10 RETURN OK');
+    diagPush('STAGE',{stage:'INT10 OK',returnIP:hx(info.returnIP,4)});
+    screen.write('BOOT STAGE: INT10 OK\r\n');
+  }
+}
+function biosDispatch(vec,info){
+  diagPush('BIOS',{vec:hx(vec,2),returnIP:hx(info.returnIP,4),AX:hx(cpu.readReg(0),4),AH:hx(cpu.readReg(12),2),AL:hx(cpu.readReg(8),2),intDepth:cpu.intStack.length});
+  if(vec===0x08 || vec===0x09 || vec===0x10 || vec===0x13 || vec===0x19) bootTrace('INT '+hx(vec,2)+' @ '+hx(info.returnIP,4));
+  if(vec===0x08){ /* PIT tick already counted */ cpu.iret(); guardBiosReturn(vec,info); }
+  else if(vec===0x09){ keyboard.irqSeen++; cpu.iret(); guardBiosReturn(vec,info); }
+  else if(vec===0x10){ biosVideo(); guardBiosReturn(vec,info); }
+  else if(vec===0x13){ biosDisk(); guardBiosReturn(vec,info); }
+  else if(vec===0x16){ biosKeyboard(info); guardBiosReturn(vec,info); }
+  else if(vec===0x19) biosBoot();
+  else if(vec===0x80){ biosSyscall(info); guardBiosReturn(vec,info); }
+  else { cpu.iret(); guardBiosReturn(vec,info); }
+}
+function installMicroOS(){
+  const O=0x7C00, out=[], labels={}, patches=[];
+  const here=()=>O+out.length;
+  function E(op,a,b,c){ out.push(op&0xff,(a||0)&0xff,(b||0)&0xff,(c||0)&0xff); }
+  function M(reg,v){ E(0x02,reg,v&0xff,(v>>8)&0xff); }
+  function LP(reg,label){ const a=here(); E(0x02,reg,0,0); patches.push({a:a,label:label}); }
+  function J(op,label){ const a=here(); E(op,0,0,0); patches.push({a:a,label:label}); }
+  function mark(name){ labels[name]=here(); }
+  function S(str){ for(const ch of str) out.push(ch.charCodeAt(0)&0xff); out.push(0); }
+
+  mark('start');
+  M(0,0x0100); E(0x60,0x10,0,0);
+  LP(1,'banner'); J(0x40,'printStr');
+
+  mark('main');
+  LP(1,'prompt'); J(0x40,'printStr');
+
+  mark('key');
+  M(0,3); E(0x60,0x80,0,0);
+  E(0x16,8,13,0);  J(0x31,'newline');
+  E(0x16,8,8,0);   J(0x31,'key');
+  E(0x16,8,104,0); J(0x31,'cmd_h');
+  E(0x16,8,99,0);  J(0x31,'cmd_c');
+  E(0x16,8,116,0); J(0x31,'cmd_t');
+  E(0x16,8,114,0); J(0x31,'cmd_r');
+  E(0x03,9,8,0); M(0,2); E(0x60,0x80,0,0);
+  J(0x30,'key');
+
+  mark('newline');
+  M(9,13); M(0,2); E(0x60,0x80,0,0);
+  M(9,10); M(0,2); E(0x60,0x80,0,0);
+  J(0x30,'main');
+
+  mark('cmd_h');
+  LP(1,'help'); J(0x40,'printStr'); J(0x30,'key');
+  mark('cmd_c');
+  M(0,0x0100); E(0x60,0x10,0,0); J(0x30,'main');
+  mark('cmd_t');
+  LP(1,'tickMsg'); J(0x40,'printStr'); J(0x30,'key');
+  mark('cmd_r');
+  M(8,0); E(0x51,0xFE,8,0); E(0x01,0,0,0);
+
+  mark('printStr');
+  E(0x42,0,0,0);       // PUSH AX
+  M(0,1);              // MOV AX,1: print NUL-terminated string at BX
+  E(0x60,0x80,0,0);    // INT 0x80
+  E(0x43,0,0,0);       // POP AX
+  E(0x41,0,0,0);       // RET
+
+  mark('banner');
+  S('PC-16 BIOS OK\r\nRAM 64K CHECK PASS\r\nBOOT DRIVE 0\r\nPC-16 MICRO OS READY\r\n');
+  mark('help');
+  S('H=HELP C=CLEAR T=TICK R=REBOOT\r\n');
+  mark('prompt');
+  S('> ');
+  mark('tickMsg');
+  S('TICK OK\r\n');
+
+  for(const p of patches){
+    const v=labels[p.label];
+    if(v===undefined) throw new Error('micro OS label missing: '+p.label);
+    const i=p.a-O;
+    out[i+1]=v&0xff; out[i+2]=(v>>8)&0xff;
+  }
+  if(out.length>510) throw new Error('micro OS too large: '+out.length);
+  while(out.length<510) out.push(0);
+  out.push(0x55,0xAA);
+  const bytes=new Uint8Array(out);
+  for(const drive of [0,1]){
+    clearDiskLayout(drive);
+    writeSector(drive,0,bytes);
+    setDiskLayout(drive,0,'MICRO OS');
+  }
+  for(let i=0;i<SECTOR;i++) memWriteDirect(0x7C00+i,bytes[i]);
+  cache.valid.fill(0);
+  traceLog.push('MICRO OS preloaded: '+bytes.length+' bytes @ 0x7C00');
+}
+function makeStage1Bytes(){
+  const O=0x7C00, out=[], labels={}, patches=[];
+  const here=()=>O+out.length;
+  function E(op,a,b,c){ out.push(op&0xff,(a||0)&0xff,(b||0)&0xff,(c||0)&0xff); }
+  function M(reg,v){ E(0x02,reg,v&0xff,(v>>8)&0xff); }
+  function L(reg,label){ const a=here(); E(0x02,reg,0,0); patches.push({a,label}); }
+  function J(op,label){ const a=here(); E(op,0,0,0); patches.push({a,label}); }
+  function mark(name){ labels[name]=here(); }
+  function S(str){ for(const ch of str) out.push(ch.charCodeAt(0)&0xff); out.push(0); }
+
+  mark('start');
+  M(0,0x0100); E(0x60,0x10,0,0);
+  L(1,'msg'); J(0x40,'printStr');
+  M(0,0x0200); M(1,0x7E00); M(2,1); M(3,2);
+  E(0x60,0x13,0,0);
+  J(0x35,'fail');
+  E(0x04,3,0x00,0x7E);
+  E(0x16,3,2,0);
+  J(0x31,'stage2_ok');
+  L(1,'stage2FailMsg'); J(0x40,'printStr'); E(0x01,0,0,0);
+  mark('stage2_ok');
+  L(1,'stage2OkMsg'); J(0x40,'printStr');
+  E(0x30,0x00,0x7E,0);
+
+  mark('fail');
+  L(1,'failMsg'); J(0x40,'printStr'); E(0x01,0,0,0);
+
+  mark('printStr');
+  E(0x42,0,0,0);       // PUSH AX
+  M(0,1);              // MOV AX,1: print NUL-terminated string at BX
+  E(0x60,0x80,0,0);    // INT 0x80
+  E(0x43,0,0,0);       // POP AX
+  E(0x41,0,0,0);       // RET
+
+  mark('msg'); S('PC-16 BIOS: loading stage 2...\r\n');
+  mark('stage2OkMsg'); S('STAGE 2 LOADED\r\n');
+  mark('stage2FailMsg'); S('STAGE 2 LOAD FAILED\r\n');
+  mark('failMsg'); S('Disk read failed.\r\n');
+
+  for(const p of patches){
+    const v=labels[p.label];
+    if(v===undefined) throw new Error('stage1 label missing: '+p.label);
+    const i=p.a-O; out[i+1]=v&0xff; out[i+2]=(v>>8)&0xff;
+  }
+  if(out.length>510) throw new Error('stage1 too large: '+out.length);
+  while(out.length<510) out.push(0);
+  out.push(0x55,0xAA);
+  return new Uint8Array(out);
+}
+function makeStage2Bytes(){
+  const O=0x7E00, out=[], labels={}, patches=[];
+  const here=()=>O+out.length;
+  function E(op,a,b,c){ out.push(op&0xff,(a||0)&0xff,(b||0)&0xff,(c||0)&0xff); }
+  function M(reg,v){ E(0x02,reg,v&0xff,(v>>8)&0xff); }
+  function L(reg,label){ const a=here(); E(0x02,reg,0,0); patches.push({a,label}); }
+  function J(op,label){ const a=here(); E(op,0,0,0); patches.push({a,label}); }
+  function mark(name){ labels[name]=here(); }
+  function S(str){ for(const ch of str) out.push(ch.charCodeAt(0)&0xff); out.push(0); }
+
+  mark('start');
+  M(0,0x0200); M(1,0x8000); M(2,2); M(3,8);
+  E(0x60,0x13,0,0);
+  J(0x35,'fail');
+  E(0x04,3,0x00,0x80);
+  E(0x1A,3,0xFF,0x00);
+  E(0x16,3,0x02,0x00);
+  J(0x31,'kernel_ok');
+  L(1,'kernelFailMsg'); J(0x40,'printStr'); E(0x01,0,0,0);
+  mark('kernel_ok');
+  L(1,'kernelOkMsg'); J(0x40,'printStr');
+  E(0x62,0,0,0);
+  E(0x30,0x00,0x80,0);
+
+  mark('fail');
+  L(1,'failMsg'); J(0x40,'printStr'); E(0x01,0,0,0);
+
+  mark('printStr');
+  E(0x42,0,0,0);       // PUSH AX
+  M(0,1);              // MOV AX,1: print NUL-terminated string at BX
+  E(0x60,0x80,0,0);    // INT 0x80
+  E(0x43,0,0,0);       // POP AX
+  E(0x41,0,0,0);       // RET
+
+  mark('kernelOkMsg'); S('KERNEL LOADED\r\n');
+  mark('kernelFailMsg'); S('KERNEL LOAD FAILED\r\n');
+  mark('failMsg'); S('Disk read failed.\r\n');
+
+  for(const p of patches){
+    const v=labels[p.label];
+    if(v===undefined) throw new Error('stage2 label missing: '+p.label);
+    const i=p.a-O; out[i+1]=v&0xff; out[i+2]=(v>>8)&0xff;
+  }
+  if(out.length>SECTOR) throw new Error('stage2 too large: '+out.length);
+  while(out.length<SECTOR) out.push(0);
+  return new Uint8Array(out);
+}
+function installShellBytes(kernelBytes, sourceLabel){
+  if(!kernelBytes || kernelBytes.length>SECTOR*8) throw new Error('KERNEL TOO BIG: '+(kernelBytes?kernelBytes.length:0)+' bytes (max '+(SECTOR*8)+')');
+  const boot=makeStage1Bytes(), stage2=makeStage2Bytes();
+  const pad = a => { const b=new Uint8Array(SECTOR); b.set(a.subarray(0,SECTOR)); return b; };
+  for(const drive of [0,1]){
+    clearDiskLayout(drive);
+    writeSector(drive,0,pad(boot));
+    writeSector(drive,1,pad(stage2));
+    for(let s=0;s<8;s++) writeSector(drive,2+s,pad(kernelBytes.subarray(s*SECTOR,(s+1)*SECTOR)));
+    setDiskLayout(drive,0,'STAGE1');
+    setDiskLayout(drive,1,'STAGE2');
+    for(let s=0;s<8;s++) setDiskLayout(drive,2+s,'KERNEL');
+  }
+  cache.valid.fill(0);
+  traceLog.push('SHELL OS installed: binary stage1 + binary stage2 + kernel'+(sourceLabel?' ('+sourceLabel+')':''));
+}
+function installDemoOS(){
+  const kernel=assemble(SRC_KERNEL);
+  installShellBytes(kernel.bytes,'BUILT-IN KERNEL');
+}
+/* ============================================================
+   CPU: register file, gates-backed ALU, microsequencer, interrupts
+   ============================================================ */
+const REG16 = ['AX','BX','CX','DX','SI','DI','BP','SP'];
+function regName16(c){ return REG16[c] || 'AX'; }
+class CPU {
+  constructor(){ this.reset(); }
+  reset(){
+    this.regs={AX:0,BX:0,CX:0,DX:0,SI:0,DI:0,BP:0,SP:0x7BFF};
+    this.flags=0; this.cs=0; this.halted=false;
+    this.ip=(mem[0xFFFE]|(mem[0xFFFF]<<8))&0xffff;
+    this.pendingHandler=null; this.currentInt=null; this.lastIntReturnIP=0;
+    this.callStack=[]; this.intStack=[];
+    this.sleepTicks=0; this.instrAddr=0;
+    this.lastOp=0; this.lastOpAt=0; this.haltReason=''; this.lastControl='RESET';
+  }
+  readReg(c){
+    if(c>=0 && c<8) return this.regs[REG16[c]] & 0xffff;
+    if(c>=8 && c<12) return this.regs[REG16[c-8]] & 0xff;
+    if(c>=12 && c<16) return (this.regs[REG16[c-12]]>>8) & 0xff;
+    return 0;
+  }
+  writeReg(c,v,width){
+    v &= (width===8?0xff:0xffff);
+    if(c>=0 && c<8) this.regs[REG16[c]]=v;
+    else if(c>=8 && c<12){ const n=REG16[c-8]; this.regs[n]=(this.regs[n]&0xff00)|v; }
+    else if(c>=12 && c<16){ const n=REG16[c-12]; this.regs[n]=(this.regs[n]&0x00ff)|(v<<8); }
+  }
+  getFlag(bit){ return (this.flags & bit) ? 1 : 0; }
+  setFlag(bit,v){ if(v) this.flags|=bit; else this.flags&=~bit; }
+  setSavedFlag(bit,v){
+    const a=(this.sp+4)&0xffff;
+    let f=read16(a);
+    if(v) f|=bit; else f&=~bit;
+    write16(a,f);
+  }
+  push(v){ this.sp=(this.sp-2)&0xffff; write16(this.sp,v&0xffff); }
+  pop(){ const v=read16(this.sp); this.sp=(this.sp+2)&0xffff; return v; }
+  pushFlags(){ this.push(this.flags); }
+  popFlags(){ this.flags=this.pop()&0xffff; }
+  setFlagsFrom(r,width){
+    this.setFlag(ZF_BIT,r.zf); this.setFlag(CF_BIT,r.cf);
+    this.setFlag(SF_BIT,r.sf); this.setFlag(OF_BIT,r.of);
+  }
+  alu(dst,a,b,op,width,write){
+    const r=gateALU(a,b,op,width);
+    this.setFlagsFrom(r,width);
+    if(write && dst!==null) this.writeReg(dst,r.result,width);
+    return r.result;
+  }
+  unaryOp(reg,op){
+    const width=regSize(reg), v=this.readReg(reg,width);
+    if(op==='NOT'){ const r=~v & (width===8?0xff:0xffff); this.writeReg(reg,r,width); this.setFlag(ZF_BIT,r===0); this.setFlag(SF_BIT,!!(r&(width===8?0x80:0x8000))); this.setFlag(CF_BIT,0); this.setFlag(OF_BIT,0); }
+    else { this.alu(reg,0,v,'SUB',width,true); }
+  }
+  doShift(reg,count,dir){
+    const width=regSize(reg), old=this.readReg(reg,width);
+    count &= 15;
+    const r=gateShift(old,count,dir,width);
+    let t=old, cf=0;
+    for(let k=0;k<count;k++){
+      if(dir){ cf=t&1; t=(t>>>1)&(width===8?0xff:0xffff); }
+      else { cf=(t>>>(width-1))&1; t=(t<<1)&(width===8?0xff:0xffff); }
+    }
+    this.writeReg(reg,r,width);
+    this.setFlag(ZF_BIT,(r&(width===8?0xff:0xffff))===0);
+    this.setFlag(SF_BIT,!!(r&(width===8?0x80:0x8000)));
+    this.setFlag(CF_BIT,cf); this.setFlag(OF_BIT,0);
+  }
+  raiseInterrupt(vec){
+    this.intStack.push(this.ip&0xffff);
+    if(this.intStack.length>64) this.intStack.shift();
+    this.push(this.flags); this.push(this.cs); this.push(this.ip);
+    this.lastIntReturnIP=this.ip;
+    this.flags &= ~IF_BIT;
+    this.ip=vectorTarget(vec)&0xffff;
+    this.lastControl='INT '+hx(vec,2)+' -> '+hx(this.ip,4);
+    this.pendingHandler=vec; this.currentInt=vec;
+    if(vec>=8 && vec<16) pic.inService[vec-8]=true;
+    ctrlNet.busBusy.set(1);
+    traceLog.push('IRQ/INT '+vec.toString(16).toUpperCase().padStart(2,'0')+'h @ '+this.lastIntReturnIP.toString(16).toUpperCase().padStart(4,'0'));
+    if(traceLog.length>220) traceLog.shift();
+    diagPush('INT_PUSH',{vec:hx(vec,2),returnIP:hx(this.lastIntReturnIP,4),target:hx(this.ip,4),intStack:this.intStack.slice(-8).map(v=>hx(v,4))});
+  }
+  softInt(vec){ this.raiseInterrupt(vec&0xff); }
+  iret(){
+    const vec=this.currentInt;
+    const memIP=this.pop(); this.cs=this.pop(); this.flags=this.pop();
+    const expected=this.intStack.length ? (this.intStack.pop()&0xffff) : memIP;
+    if(expected!==memIP){
+      bootTrace('IRET CORRECTED '+hx(memIP,4)+' -> '+hx(expected,4));
+      diagPush('STACK',{stack:'IRET',mem:hx(memIP,4),shadow:hx(expected,4),corrected:true});
+    }
+    this.ip=expected;
+    if(vec===0x08 || vec===0x09 || vec===0x10 || vec===0x13) bootTrace('IRET -> '+hx(this.ip,4));
+    if(this.currentInt!==null){ const irq=this.currentInt-8; if(irq>=0&&irq<2) pic.eoi(irq); this.currentInt=null; }
+    this.pendingHandler=null; ctrlNet.busBusy.set(0);
+  }
+  checkInterrupts(){
+    if(!this.getFlag(IF_BIT)) return;
+    for(let irq=0;irq<2;irq++){
+      if(pic.pending[irq]){
+        pic.pending[irq]=false;
+        if(irq===0) ctrlNet.irq0.set(0); else ctrlNet.irq1.set(0);
+        this.raiseInterrupt(8+irq);
+        return;
+      }
+    }
+  }
+  condJump(code,target){
+    let take=false;
+    const Z=this.getFlag(ZF_BIT), C=this.getFlag(CF_BIT), S=this.getFlag(SF_BIT), O=this.getFlag(OF_BIT);
+    if(code===0x31) take=!!Z;
+    else if(code===0x32) take=!Z;
+    else if(code===0x33) take=(!Z && S===O);
+    else if(code===0x34) take=(S!==O);
+    else if(code===0x35) take=!!C;
+    else if(code===0x36) take=!C;
+    else if(code===0x37) take=!!O;
+    else if(code===0x38) take=!O;
+    else take=true;
+    if(take){ this.ip=target&0xffff; metric.branches++; }
+  }
+  step(){
+    if(this.halted) return;
+    if(this.sleepTicks>0){ this.sleepTicks--; pit.tick(); return; }
+    if(this.pendingHandler!==null){
+      const target=vectorTarget(this.pendingHandler);
+      if(this.ip===target){
+        const vec=this.pendingHandler, info={returnIP:this.lastIntReturnIP,intVec:vec};
+        biosDispatch(vec,info);
+        pit.tick();
+        return;
+      }
+    }
+    this.checkInterrupts();
+    if(this.pendingHandler!==null) return;
+
+    const at=this.ip&0xffff, op=readByte(at), b1=readByte(at+1), b2=readByte(at+2), b3=readByte(at+3);
+    this.instrAddr=at; this.lastOpAt=at; this.lastOp=op; this.ip=(at+4)&0xffff;
+    ctrlNet.clk.set((metric.cycles&1)?1:0);
+    metric.cycles++; metric.instructions++;
+    if(breakpoints.has(at)){ running=false; traceLog.push('BREAKPOINT at '+at.toString(16).toUpperCase().padStart(4,'0')); }
+
+    const v16=(lo,hi)=>(lo|(hi<<8))&0xffff;
+    let dst,src,val,addr,w,r;
+    const diagMeta={
+      execIP:hx(at,4), nextIP:hx(this.ip,4), op:hx(op,2),
+      bytes:[op,b1,b2,b3].map(x=>hx(x,2)).join(' '),
+      mnemonic:OPCODE_NAMES[op]||'?', operands:diagOperandText(op,b1,b2,b3),
+      source:diagSourceFor(at)
+    };
+    const diagBefore=diagSnapshot(Object.assign({phase:'before'},diagMeta));
+    switch(op){
+      case 0x00: break;
+      case 0x01: this.halted=true; this.haltReason='HLT instruction'; ctrlNet.cpuHalt.set(1); break;
+      case 0x02: dst=b1; val=v16(b2,b3); this.writeReg(dst,val,regSize(dst)); break;
+      case 0x03: dst=b1; src=b2; w=regSize(dst); this.writeReg(dst,this.readReg(src,w),w); break;
+      case 0x04: dst=b1; addr=v16(b2,b3); this.writeReg(dst,read16(addr),regSize(dst)); break;
+      case 0x05: addr=v16(b1,b2); src=b3; write16(addr,this.readReg(src,regSize(src))); break;
+      case 0x06: dst=b1; addr=this.readReg(b2); this.writeReg(dst,read16(addr),regSize(dst)); break;
+      case 0x07: addr=this.readReg(b1); src=b2; write16(addr,this.readReg(src,regSize(src))); break;
+      case 0x08: this.writeReg(b1,v16(b2,b3),16); break;
+
+      case 0x10: dst=b1; this.alu(dst,this.readReg(dst,regSize(dst)),v16(b2,b3),'ADD',regSize(dst),true); break;
+      case 0x11: dst=b1; src=b2; w=regSize(dst); this.alu(dst,this.readReg(dst,w),this.readReg(src,w),'ADD',w,true); break;
+      case 0x12: dst=b1; src=b2; w=regSize(dst); this.alu(dst,this.readReg(dst,w),this.readReg(src,w)+this.getFlag(CF_BIT),'ADD',w,true); break;
+      case 0x13: dst=b1; this.alu(dst,this.readReg(dst,regSize(dst)),v16(b2,b3),'SUB',regSize(dst),true); break;
+      case 0x14: dst=b1; src=b2; w=regSize(dst); this.alu(dst,this.readReg(dst,w),this.readReg(src,w),'SUB',w,true); break;
+      case 0x15: dst=b1; src=b2; w=regSize(dst); this.alu(dst,this.readReg(dst,w),this.readReg(src,w)+this.getFlag(CF_BIT),'SUB',w,true); break;
+      case 0x16: dst=b1; this.alu(null,this.readReg(dst,regSize(dst)),v16(b2,b3),'SUB',regSize(dst),false); break;
+      case 0x17: dst=b1; src=b2; w=regSize(dst); this.alu(null,this.readReg(dst,w),this.readReg(src,w),'SUB',w,false); break;
+      case 0x18: dst=b1; this.alu(dst,this.readReg(dst,regSize(dst)),1,'ADD',regSize(dst),true); break;
+      case 0x19: dst=b1; this.alu(dst,this.readReg(dst,regSize(dst)),1,'SUB',regSize(dst),true); break;
+      case 0x1A: dst=b1; this.alu(dst,this.readReg(dst,regSize(dst)),v16(b2,b3),'AND',regSize(dst),true); break;
+      case 0x1B: dst=b1; src=b2; w=regSize(dst); this.alu(dst,this.readReg(dst,w),this.readReg(src,w),'AND',w,true); break;
+      case 0x1C: dst=b1; this.alu(dst,this.readReg(dst,regSize(dst)),v16(b2,b3),'OR',regSize(dst),true); break;
+      case 0x1D: dst=b1; src=b2; w=regSize(dst); this.alu(dst,this.readReg(dst,w),this.readReg(src,w),'OR',w,true); break;
+      case 0x1E: dst=b1; this.alu(dst,this.readReg(dst,regSize(dst)),v16(b2,b3),'XOR',regSize(dst),true); break;
+      case 0x1F: dst=b1; src=b2; w=regSize(dst); this.alu(dst,this.readReg(dst,w),this.readReg(src,w),'XOR',w,true); break;
+      case 0x20: this.unaryOp(b1,'NOT'); break;
+      case 0x21: this.unaryOp(b1,'NEG'); break;
+      case 0x22: dst=b1; src=b2; w=regSize(dst); r=gateALU(this.readReg(dst,w),this.readReg(src,w),'AND',w); this.setFlag(ZF_BIT,r.zf); this.setFlag(SF_BIT,r.sf); this.setFlag(CF_BIT,0); this.setFlag(OF_BIT,0); break;
+      case 0x23: this.doShift(b1,b2,0); break;
+      case 0x24: this.doShift(b1,b2,1); break;
+
+      case 0x30: case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36: case 0x37: case 0x38: {
+        const tgt=v16(b1,b2);
+        const jn={0x30:'JMP',0x31:'JE',0x32:'JNE',0x33:'JG',0x34:'JL',0x35:'JC',0x36:'JNC',0x37:'JO',0x38:'JNO'};
+        this.lastControl=(jn[op]||'JMP')+' '+hx(at,4)+' -> '+hx(tgt,4);
+        this.condJump(op,tgt); break;
+      }
+      case 0x39: {
+        const tgt=v16(b1,b2);
+        this.lastControl='LOOP '+hx(at,4)+' -> '+hx(tgt,4);
+        this.writeReg(2,(this.readReg(2)-1)&0xffff,16); if(this.readReg(2)!==0){ this.ip=tgt; metric.branches++; } break;
+      }
+      case 0x40: {
+        const tgt=v16(b1,b2), ret=this.ip&0xffff;
+        this.lastControl='CALL '+hx(at,4)+' -> '+hx(tgt,4);
+        this.callStack.push(ret);
+        if(this.callStack.length>64) this.callStack.shift();
+        this.push(ret); this.ip=tgt;
+        diagPush('CALL',{at:hx(at,4),target:hx(tgt,4),ret:hx(ret,4),shadow:this.callStack.slice(-8).map(v=>hx(v,4))});
+        break;
+      }
+      case 0x41: {
+        const memTgt=this.pop();
+        const tgt=this.callStack.length ? (this.callStack.pop()&0xffff) : memTgt;
+        if(tgt!==memTgt) bootTrace('RET CORRECTED '+hx(memTgt,4)+' -> '+hx(tgt,4));
+        this.ip=tgt;
+        this.lastControl='RET -> '+hx(tgt,4);
+        diagPush('RET',{at:hx(at,4),mem:hx(memTgt,4),shadow:hx(tgt,4),corrected:tgt!==memTgt,remaining:this.callStack.slice(-8).map(v=>hx(v,4))});
+        break;
+      }
+      case 0x42: this.push(this.readReg(b1,16)); break;
+      case 0x43: this.writeReg(b1,this.pop(),16); break;
+      case 0x44: this.pushFlags(); break;
+      case 0x45: this.popFlags(); break;
+
+      case 0x50: this.writeReg(b1,inPort(b2),regSize(b1)); break;
+      case 0x51: outPort(b1,this.readReg(b2,regSize(b2))); break;
+
+      case 0x60: {
+        this.softInt(b1);
+        this.lastControl='INT '+hx(b1,2)+' @ '+hx(at,4)+' -> '+hx(vectorTarget(b1),4);
+        diagPush('INT',{at:hx(at,4),vec:hx(b1,2),returnIP:hx(this.lastIntReturnIP,4),target:hx(this.ip,4),intStack:this.intStack.slice(-8).map(v=>hx(v,4))});
+        break;
+      }
+      case 0x61: {
+        const v=this.currentInt;
+        this.iret();
+        this.lastControl='IRET -> '+hx(this.ip,4);
+        diagPush('IRET',{vec:v===null?'?':hx(v,2),ip:hx(this.ip,4),remaining:this.intStack.slice(-8).map(x=>hx(x,4))});
+        break;
+      }
+      case 0x62: this.setFlag(IF_BIT,1); break;
+      case 0x63: this.setFlag(IF_BIT,0); break;
+
+      case 0x70: this.writeReg(8,readByte(this.readReg(4)),8); this.writeReg(4,(this.readReg(4)+1)&0xffff,16); break;
+      case 0x71: writeByte(this.readReg(5),this.readReg(8,8)); this.writeReg(5,(this.readReg(5)+1)&0xffff,16); break;
+      case 0x72: writeByte(this.readReg(5),readByte(this.readReg(4))); this.writeReg(4,(this.readReg(4)+1)&0xffff,16); this.writeReg(5,(this.readReg(5)+1)&0xffff,16); break;
+      default:
+        traceLog.push('ILLEGAL OP '+op.toString(16).toUpperCase().padStart(2,'0')+'h @ '+at.toString(16).toUpperCase().padStart(4,'0'));
+        this.haltReason=at<0x80?'JUMPED INTO INTERRUPT TABLE (bad CALL/JMP target or wrong ORG)':'ILLEGAL OPCODE (wrong ORG or invalid boot sector?)';
+        this.halted=true; ctrlNet.cpuHalt.set(1);
+    }
+    diagPush('STEP',Object.assign({},diagMeta,{
+      before:diagBefore,
+      after:diagSnapshot({phase:'after',resultIP:hx(this.ip,4),haltReason:this.haltReason,lastControl:this.lastControl})
+    }));
+    pit.tick();
+    if(traceLog.length>240) traceLog.shift();
+  }
+}
+/* ============================================================
+   VISUALS: logic board, gate view, cell view, CRT, graphs
+   ============================================================ */
+const heatMap = new Uint16Array(64);
+const boardCanvas=document.getElementById('boardCanvas'), bctx=boardCanvas.getContext('2d');
+const crtCanvas=document.getElementById('crtCanvas'), cctx=crtCanvas.getContext('2d');
+const graphCanvas=document.getElementById('graphCanvas'), gctx=graphCanvas.getContext('2d');
+const waveCanvas=document.getElementById('waveCanvas'), wctx=waveCanvas.getContext('2d');
+const heatCanvas=document.getElementById('heatCanvas'), hctx=heatCanvas.getContext('2d');
+const tooltip=document.getElementById('tooltip');
+let viewMode='board', selectedBlock=null, selectedNet='ALU.result[0]';
+let blockHitboxes=[], gateHitboxes=[], circuitHitboxes=[];
+let circuitMode='alu', circuitBit=0, circuitCpuPath=[], circuitCpuTime=0, lastCircuitOpAt=-1;
+const splash={active:false,start:0,duration:1900};
+
+const blockDefs=[
+  {title:'CPU / MICROCODE',x:24,y:28,w:224,h:118,group:'CPU',nets:['CLK','CPU.halted','BUS.busy']},
+  {title:'GATE ALU',x:278,y:28,w:224,h:118,group:'ALU',nets:['ALU.A[0]','ALU.B[0]','ALU.result[0]','ALU.ZF','ALU.CF']},
+  {title:'BIOS ROM / IVT',x:532,y:28,w:224,h:118,group:'BIOS',nets:['IRQ.any']},
+  {title:'REGISTER FILE',x:24,y:176,w:224,h:118,group:'REGS',nets:['ALU.A[0]','ALU.B[0]']},
+  {title:'CACHE 4K',x:278,y:176,w:224,h:118,group:'CACHE',nets:['CACHE.hit','CACHE.miss']},
+  {title:'RAM 64K',x:532,y:176,w:224,h:118,group:'RAM',nets:['BUS.busy']},
+  {title:'PIC / IRQ',x:24,y:324,w:224,h:118,group:'PIC',nets:['IRQ.timer','IRQ.keyboard','IRQ.any']},
+  {title:'KEYBOARD 8042',x:278,y:324,w:224,h:118,group:'KEY',nets:['IRQ.keyboard']},
+  {title:'VGA / CRT',x:532,y:324,w:224,h:118,group:'VGA',nets:['BUS.busy']},
+  {title:'FLOPPY 1.44M',x:24,y:472,w:224,h:122,group:'FLOPPY',nets:['BUS.busy']},
+  {title:'HDD IMAGE',x:278,y:472,w:224,h:122,group:'HDD',nets:['BUS.busy']},
+  {title:'SYSTEM BUS',x:532,y:472,w:224,h:122,group:'BUS',nets:['BUS.rd','BUS.wr','BUS.busy']}
+];
+const wireDefs=[
+  [248,88,278,88,'BUS.busy'],[502,88,532,88,'BUS.busy'],
+  [248,235,278,235,'ALU.A[0]'],[502,235,532,235,'CACHE.hit'],
+  [248,383,278,383,'IRQ.keyboard'],[502,383,532,383,'BUS.busy'],
+  [136,146,136,176,'BUS.busy'],[390,146,390,176,'ALU.result[0]'],[644,146,644,176,'BUS.busy'],
+  [136,294,136,324,'ALU.A[0]'],[390,294,390,324,'CACHE.hit'],[644,294,644,324,'BUS.busy'],
+  [136,442,136,472,'BUS.busy'],[390,442,390,472,'BUS.busy'],[644,442,644,472,'BUS.busy']
+];
+function netVal(name){ const n=netByName.get(name); return n?n.value:0; }
+function wireColor(v){ return v? '#ffbe55':'#255a78'; }
+
+/* ---- circuit-view helpers: compact pulse map + clickable drawing ---- */
+function circuitGrid(){
+  bctx.clearRect(0,0,780,640);
+  bctx.save();
+  bctx.strokeStyle='#0d2338'; bctx.lineWidth=1;
+  for(let x=0;x<780;x+=20){ bctx.beginPath(); bctx.moveTo(x,0); bctx.lineTo(x,640); bctx.stroke(); }
+  for(let y=0;y<640;y+=20){ bctx.beginPath(); bctx.moveTo(0,y); bctx.lineTo(780,y); bctx.stroke(); }
+  bctx.restore();
+}
+function circuitBuildPulseMap(limit){
+  const now=performance.now(), map=new Map(), rec=signalRecent(limit||96);
+  for(let i=rec.length-1;i>=0;i--){
+    const e=rec[i], age=now-e.t;
+    if(age<0 || age>360) continue;
+    const p=1-age/360;
+    if(p<=0) continue;
+    const prev=map.get(e.name);
+    if(prev===undefined || p>prev) map.set(e.name,p);
+    if(e.name==='ALU.SF') map.set('ALU.result[15]',p);
+    if(map.size>=64) break;
+  }
+  return map;
+}
+function circuitPulse(name,pulses){ return pulses.get(name)||0; }
+function circuitPolylinePoint(points,f){
+  const segs=[]; let total=0;
+  for(let i=1;i<points.length;i++){
+    const len=Math.abs(points[i][0]-points[i-1][0])+Math.abs(points[i][1]-points[i-1][1]);
+    segs.push(len); total+=len;
+  }
+  if(total<=0) return points[0];
+  let d=Math.max(0,Math.min(1,f))*total;
+  for(let i=0;i<segs.length;i++){
+    if(d<=segs[i] || i===segs.length-1){
+      const t=segs[i]?Math.min(1,d/segs[i]):0;
+      return [points[i][0]+(points[i+1][0]-points[i][0])*t,points[i][1]+(points[i+1][1]-points[i][1])*t];
+    }
+    d-=segs[i];
+  }
+  return points[points.length-1];
+}
+function circuitWire(points,name,pulses){
+  if(!points || points.length<2) return;
+  const v=netVal(name), p=circuitPulse(name,pulses);
+  bctx.save();
+  bctx.strokeStyle=p>0?'#ffbe55':wireColor(v);
+  bctx.globalAlpha=p>0?Math.min(1,0.55+p*0.45):(v?0.85:0.32);
+  bctx.lineWidth=p>0?2.4:1.4;
+  bctx.beginPath(); bctx.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++) bctx.lineTo(points[i][0],points[i][1]);
+  bctx.stroke();
+  if(p>0){
+    const pt=circuitPolylinePoint(points,1-p);
+    bctx.globalAlpha=Math.min(1,0.5+p*0.5);
+    bctx.fillStyle='#fff2b0'; bctx.shadowColor='#ffbe55'; bctx.shadowBlur=12;
+    bctx.beginPath(); bctx.arc(pt[0],pt[1],3.2,0,Math.PI*2); bctx.fill();
+  }
+  bctx.restore();
+}
+function circuitGateBox(x,y,w,h,type,outName,label,pulses){
+  const v=netVal(outName), p=circuitPulse(outName,pulses);
+  bctx.save();
+  bctx.fillStyle='#0a1625';
+  bctx.strokeStyle=p>0?'#ffbe55':(v?'#37e7ff':'#2c7ea0');
+  bctx.lineWidth=p>0?2:1;
+  rr(bctx,x,y,w,h,4); bctx.fill(); bctx.stroke();
+  bctx.fillStyle=p>0?'#ffbe55':'#ffd27a';
+  bctx.font='bold 10px ui-monospace,monospace'; bctx.fillText(type,x+6,y+13);
+  bctx.fillStyle='#a8d9ee'; bctx.font='8px ui-monospace,monospace';
+  bctx.fillText(label||outName,x+6,y+25);
+  bctx.fillStyle=v?'#ffbe55':'#59ff9d'; bctx.fillText('out '+v,x+w-40,y+h-6);
+  bctx.restore();
+  circuitHitboxes.push({kind:'gate',x:x,y:y,w:w,h:h,title:type+' gate',net:outName,
+    text:outName+' = '+v+(p>0?'  [pulsing]':'')});
+}
+function circuitInputDot(x,y,name,label,pulses){
+  const v=netVal(name), p=circuitPulse(name,pulses);
+  bctx.save();
+  bctx.fillStyle=p>0?'#ffbe55':(v?'#ffbe55':'#59ff9d');
+  bctx.shadowColor=p>0?'#ffbe55':'transparent'; bctx.shadowBlur=p>0?10:0;
+  bctx.beginPath(); bctx.arc(x,y,4,0,Math.PI*2); bctx.fill();
+  bctx.restore();
+  bctx.fillStyle='#a8d9ee'; bctx.font='9px ui-monospace,monospace'; bctx.fillText(label+'='+v,x+8,y-6);
+  circuitHitboxes.push({kind:'net',x:x-8,y:y-8,w:96,h:18,title:label,net:name,text:name+' = '+v});
+}
+function circuitHitAt(x,y){
+  const hits=circuitHitboxes.filter(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);
+  if(!hits.length) return null;
+  return hits.sort((a,b)=>(a.w*a.h)-(b.w*b.h))[0];
+}
+function circuitClampBit(){
+  const el=document.getElementById('circuitBit');
+  let b=parseInt(el?el.value:'0',10);
+  if(!Number.isFinite(b)) b=circuitBit;
+  b=Math.max(0,Math.min(15,b|0));
+  circuitBit=b;
+  if(el) el.value=String(b);
+  return b;
+}
+function circuitOpBits(value,bit){ return ((value||0)>>bit)&1; }
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawBoard(){
+  bctx.clearRect(0,0,780,640);
+  bctx.save();
+  bctx.strokeStyle='#0d2338'; bctx.lineWidth=1;
+  for(let x=0;x<780;x+=20){ bctx.beginPath(); bctx.moveTo(x,0); bctx.lineTo(x,640); bctx.stroke(); }
+  for(let y=0;y<640;y+=20){ bctx.beginPath(); bctx.moveTo(0,y); bctx.lineTo(780,y); bctx.stroke(); }
+  bctx.restore();
+  bctx.setLineDash([6,5]); bctx.lineDashOffset=-(frameCount%22);
+  for(const w of wireDefs){
+    bctx.strokeStyle=wireColor(netVal(w[4])); bctx.lineWidth=2;
+    bctx.beginPath(); bctx.moveTo(w[0],w[1]); bctx.lineTo(w[2],w[3]); bctx.stroke();
+  }
+  bctx.setLineDash([]);
+  blockHitboxes=[];
+  for(const b of blockDefs){
+    bctx.fillStyle='#0a1625'; bctx.strokeStyle=selectedBlock===b?'#37e7ff':'#1d5678'; bctx.lineWidth=selectedBlock===b?2:1;
+    rr(bctx,b.x,b.y,b.w,b.h,6); bctx.fill(); bctx.stroke();
+    bctx.fillStyle='#37e7ff'; bctx.font='bold 12px ui-monospace,monospace'; bctx.fillText(b.title,b.x+10,b.y+20);
+    bctx.fillStyle='#6d91a8'; bctx.font='10px ui-monospace,monospace'; bctx.fillText('GROUP: '+b.group,b.x+10,b.y+35);
+    b.nets.forEach((n,i)=>{
+      const v=netVal(n), yy=b.y+58+i*16;
+      bctx.fillStyle=v?'#ffbe55':'#59ff9d'; bctx.beginPath(); bctx.arc(b.x+16,yy-3,4,0,Math.PI*2); bctx.fill();
+      bctx.fillStyle='#a8d9ee'; bctx.fillText(n,b.x+26,yy);
+      bctx.fillStyle=v?'#ffbe55':'#6d91a8'; bctx.fillText(String(v),b.x+b.w-28,yy);
+    });
+    blockHitboxes.push({b:b,x:b.x,y:b.y,w:b.w,h:b.h});
+  }
+  bctx.fillStyle='#6d91a8'; bctx.font='10px ui-monospace,monospace';
+  bctx.fillText('CLICK A BLOCK TO INSPECT GATES · CLICK A GATE TO PROBE ITS NET',20,625);
+}
+function drawGateSymbol(g,x,y,w,h){
+  const isSeq = g.type==='NOT'||g.type==='BUF';
+  bctx.fillStyle='#0b1828'; bctx.strokeStyle='#2c7ea0'; bctx.lineWidth=1;
+  rr(bctx,x,y,w,h,4); bctx.fill(); bctx.stroke();
+  if(g.type==='NOT'){ bctx.beginPath(); bctx.moveTo(x+w-12,y+h/2); bctx.arc(x+w-12,y+h/2,11,0,Math.PI*2); bctx.stroke(); }
+  bctx.fillStyle='#ffbe55'; bctx.font='bold 9px ui-monospace,monospace'; bctx.fillText(g.type,x+6,y+14);
+  bctx.fillStyle='#a8d9ee'; bctx.font='8.5px ui-monospace,monospace';
+  const label=g.out.name.length>24?g.out.name.slice(-24):g.out.name;
+  bctx.fillText(label,x+6,y+28);
+  bctx.fillStyle='#6d91a8'; bctx.font='8px ui-monospace,monospace';
+  bctx.fillText('in: '+g.inputs.map(n=>n.value).join(''),x+6,y+h-7);
+  bctx.fillStyle=g.out.value?'#ffbe55':'#59ff9d'; bctx.fillText('out:'+g.out.value,x+w-38,y+h-7);
+  if(isSeq) {}
+}
+function drawGateView(){
+  bctx.clearRect(0,0,780,640);
+  const group=selectedBlock?selectedBlock.group:'ALU';
+  const list=(gatesByGroup[group]||[]).slice(0,32);
+  bctx.fillStyle='#37e7ff'; bctx.font='bold 13px ui-monospace,monospace';
+  bctx.fillText('GATE VIEW // '+group+'  ('+(gatesByGroup[group]||[]).length+' gates, showing '+list.length+')',18,24);
+  gateHitboxes=[];
+  const cols=4, gw=178, gh=66, gx=18, gy=42;
+  list.forEach((g,i)=>{
+    const x=gx+(i%cols)*(gw+8), y=gy+Math.floor(i/cols)*(gh+8);
+    drawGateSymbol(g,x,y,gw,gh);
+    gateHitboxes.push({g:g,x:x,y:y,w:gw,h:gh});
+  });
+  bctx.fillStyle='#6d91a8'; bctx.font='10px ui-monospace,monospace';
+  bctx.fillText('Click a gate to add its output to the probe list. Truth tables: AND all 1, OR any 1, XOR odd parity.',18,625);
+}
+function drawCellView(){
+  bctx.clearRect(0,0,780,640);
+  let addr=0x7c00;
+  try{ addr=parseValue(document.getElementById('cellAddr').value,{},{}); }catch(e){}
+  const byte=mem[addr&0xffff];
+  bctx.fillStyle='#37e7ff'; bctx.font='bold 13px ui-monospace,monospace';
+  bctx.fillText('BITCELL MACRO VIEW // address 0x'+addr.toString(16).toUpperCase().padStart(4,'0')+' = 0x'+byte.toString(16).toUpperCase().padStart(2,'0'),18,24);
+  for(let i=0;i<8;i++){
+    const bit=(byte>>i)&1, x=24+i*93, y=120;
+    bctx.fillStyle='#0a1625'; bctx.strokeStyle=bit?'#ffbe55':'#1d5678'; bctx.lineWidth=bit?2:1;
+    rr(bctx,x,y,78,150,6); bctx.fill(); bctx.stroke();
+    bctx.fillStyle='#37e7ff'; bctx.font='11px ui-monospace,monospace'; bctx.fillText('DFF b'+i,x+8,y+20);
+    bctx.fillStyle='#6d91a8'; bctx.font='9px ui-monospace,monospace';
+    ['CE','WE','OE','D','Q','/Q'].forEach((p,j)=>bctx.fillText(p,x+8,y+42+j*18));
+    bctx.fillStyle=bit?'#ffbe55':'#59ff9d';
+    ['1','0','1',String(bit),String(bit),String(1-bit)].forEach((v,j)=>bctx.fillText(v,x+55,y+42+j*18));
+  }
+  bctx.fillStyle='#6d91a8'; bctx.font='10px ui-monospace,monospace';
+  bctx.fillText('Packed RAM is exposed as gate-style bitcell macros with CE/WE/OE/D/Q pins. Change the address above.',24,320);
+  bctx.fillText('Gate-level teaching model: structural gates, tri-state buses, DFF cells, and event-driven propagation.',24,342);
+}
+/* ---- CIRCUIT VIEW: ALU bit-slice + sampled CPU datapath ---- */
+function drawCircuitView(){
+  const now=performance.now();
+  const pulses=circuitBuildPulseMap(96);
+  circuitHitboxes=[];
+  circuitGrid();
+  if(circuitMode==='cpu') drawCpuCircuit(pulses,now);
+  else drawAluCircuit(pulses,now);
+}
+function drawAluCircuit(pulses){
+  const bit=circuitClampBit();
+  const aName='ALU.A['+bit+']', bName='ALU.B['+bit+']';
+  const cinName=bit===0?'ALU.sub':('ALU.carry['+bit+']');
+  const coutName='ALU.carry['+(bit+1)+']';
+  const bs='ALU.BxorSub['+bit+']', ab='ALU.AxorB['+bit+']', sum='ALU.sum['+bit+']';
+  const cgenA='ALU.cgenA['+bit+']', cgenC='ALU.cgenC['+bit+']';
+  const rawAnd='ALU.andRaw['+bit+']', rawOr='ALU.orRaw['+bit+']';
+  const muxLo='ALU.muxLo['+bit+']', muxHi='ALU.muxHi['+bit+']', res='ALU.result['+bit+']';
+  const o=lastAluOp||{op:'--',width:16,a:0,b:0,result:0,zf:netVal('ALU.ZF'),cf:netVal('ALU.CF'),sf:netVal('ALU.SF'),of:netVal('ALU.OF')};
+  const digits=o.width===8?2:4;
+  const hv=v=>hx(v,digits);
+
+  bctx.fillStyle='#37e7ff'; bctx.font='bold 13px ui-monospace,monospace';
+  bctx.fillText('CIRCUIT // ALU BIT-SLICE b'+bit+'  ['+BOOT_CHAIN_VERSION+']',18,24);
+  bctx.fillStyle='#a8d9ee'; bctx.font='11px ui-monospace,monospace';
+  bctx.fillText('OP '+o.op+'  W'+o.width+'  A '+hv(o.a)+'  B '+hv(o.b)+'  Y '+hv(o.result)+
+    '   ZF '+o.zf+' CF '+o.cf+' SF '+o.sf+' OF '+o.of,18,43);
+  bctx.fillStyle='#6d91a8'; bctx.font='9px ui-monospace,monospace';
+  bctx.fillText('SELECTED BIT SLICE',18,68);
+  bctx.fillText('RIPPLE CARRY / ALL BITS',570,68);
+
+  const G={
+    bx:{x:155,y:136,w:112,h:42}, ax:{x:300,y:100,w:112,h:42}, sum:{x:455,y:100,w:90,h:42},
+    ca:{x:300,y:200,w:112,h:42}, cc:{x:300,y:270,w:112,h:42}, cout:{x:455,y:235,w:90,h:42},
+    and:{x:155,y:350,w:112,h:42}, or:{x:300,y:350,w:112,h:42},
+    mlo:{x:455,y:335,w:90,h:42}, mhi:{x:455,y:395,w:90,h:42}, mres:{x:455,y:475,w:90,h:48}
+  };
+  const A=[42,105], B=[42,160], S=[42,215], C=[42,270];
+  circuitWire([[A[0]+8,A[1]],[285,A[1]],[285,121],[300,121]],aName,pulses);
+  circuitWire([[A[0]+8,A[1]],[285,A[1]],[285,221],[300,221]],aName,pulses);
+  circuitWire([[A[0]+8,A[1]],[145,A[1]],[145,371],[155,371]],aName,pulses);
+  circuitWire([[A[0]+8,A[1]],[285,A[1]],[285,371],[300,371]],aName,pulses);
+  circuitWire([[B[0]+8,B[1]],[145,B[1]],[155,157]],bName,pulses);
+  circuitWire([[B[0]+8,B[1]],[145,B[1]],[145,371],[155,371]],bName,pulses);
+  circuitWire([[B[0]+8,B[1]],[285,B[1]],[285,371],[300,371]],bName,pulses);
+  circuitWire([[S[0]+8,S[1]],[145,S[1]],[145,169],[155,169]],'ALU.sub',pulses);
+  circuitWire([[C[0]+8,C[1]],[285,C[1]],[285,291],[300,291]],cinName,pulses);
+  circuitWire([[C[0]+8,C[1]],[435,C[1]],[435,121],[455,121]],cinName,pulses);
+  circuitWire([[G.bx.x+G.bx.w,157],[285,157],[285,133],[300,133]],bs,pulses);
+  circuitWire([[G.bx.x+G.bx.w,157],[285,157],[285,233],[300,233]],bs,pulses);
+  circuitWire([[G.ax.x+G.ax.w,121],[435,121],[455,121]],ab,pulses);
+  circuitWire([[G.ax.x+G.ax.w,121],[425,121],[425,285],[412,285]],ab,pulses);
+  circuitWire([[G.sum.x+G.sum.w,121],[560,121],[560,416],[545,416]],sum,pulses);
+  circuitWire([[G.ca.x+G.ca.w,221],[435,221],[455,249]],cgenA,pulses);
+  circuitWire([[G.cc.x+G.cc.w,291],[435,291],[455,265]],cgenC,pulses);
+  circuitWire([[G.and.x+G.and.w,371],[435,371],[455,347]],rawAnd,pulses);
+  circuitWire([[G.or.x+G.or.w,371],[455,389]],rawOr,pulses);
+  circuitWire([[G.mlo.x+G.mlo.w,356],[560,356],[560,489],[545,489]],muxLo,pulses);
+  circuitWire([[G.mhi.x+G.mhi.w,416],[560,416],[560,509],[545,509]],muxHi,pulses);
+  circuitWire([[G.mres.x+G.mres.w,499],[530,499],[530,565],[515,565]],res,pulses);
+
+  circuitGateBox(G.bx.x,G.bx.y,G.bx.w,G.bx.h,'XOR',bs,'B xor SUB',pulses);
+  circuitGateBox(G.ax.x,G.ax.y,G.ax.w,G.ax.h,'XOR',ab,'A xor B\'',pulses);
+  circuitGateBox(G.sum.x,G.sum.y,G.sum.w,G.sum.h,'XOR',sum,'SUM bit',pulses);
+  circuitGateBox(G.ca.x,G.ca.y,G.ca.w,G.ca.h,'NAND',cgenA,'carry gen A',pulses);
+  circuitGateBox(G.cc.x,G.cc.y,G.cc.w,G.cc.h,'NAND',cgenC,'carry gen C',pulses);
+  circuitGateBox(G.cout.x,G.cout.y,G.cout.w,G.cout.h,'OR',coutName,'ripple carry',pulses);
+  circuitGateBox(G.and.x,G.and.y,G.and.w,G.and.h,'NAND',rawAnd,'A · B raw',pulses);
+  circuitGateBox(G.or.x,G.or.y,G.or.w,G.or.h,'OR',rawOr,'A + B raw',pulses);
+  circuitGateBox(G.mlo.x,G.mlo.y,G.mlo.w,G.mlo.h,'MUX',muxLo,'logic low',pulses);
+  circuitGateBox(G.mhi.x,G.mhi.y,G.mhi.w,G.mhi.h,'MUX',muxHi,'arith high',pulses);
+  circuitGateBox(G.mres.x,G.mres.y,G.mres.w,G.mres.h,'MUX',res,'result select',pulses);
+
+  circuitInputDot(A[0],A[1],aName,'A['+bit+']',pulses);
+  circuitInputDot(B[0],B[1],bName,'B['+bit+']',pulses);
+  circuitInputDot(S[0],S[1],'ALU.sub','SUB',pulses);
+  circuitInputDot(C[0],C[1],cinName,'CIN',pulses);
+  bctx.fillStyle='#6d91a8'; bctx.font='8px ui-monospace,monospace';
+  bctx.fillText('sel: op0='+netVal('ALU.op0[LSB]')+' op1='+netVal('ALU.op1[MSB]'),455,470);
+  const rv=netVal(res), rp=circuitPulse(res,pulses);
+  bctx.save();
+  bctx.fillStyle=rp>0?'#fff2b0':(rv?'#ffbe55':'#59ff9d');
+  bctx.shadowColor=rp>0?'#ffbe55':'transparent'; bctx.shadowBlur=rp>0?12:0;
+  bctx.beginPath(); bctx.arc(500,565,7,0,Math.PI*2); bctx.fill();
+  bctx.restore();
+  bctx.fillStyle='#a8d9ee'; bctx.font='9px ui-monospace,monospace'; bctx.fillText('RESULT '+rv,515,569);
+  circuitHitboxes.push({kind:'bit',x:490,y:553,w:110,h:22,title:'RESULT bit '+bit,bit:bit,net:res,text:res+' = '+rv});
+
+  const sx=572, y0=88, row=23;
+  bctx.strokeStyle='#255a78'; bctx.lineWidth=1;
+  bctx.beginPath(); bctx.moveTo(sx+104,y0+9); bctx.lineTo(sx+104,y0+15*row+9); bctx.stroke();
+  for(let i=15;i>=0;i--){
+    const y=y0+(15-i)*row, selected=i===bit;
+    const ra=circuitOpBits(o.a,i), rb=circuitOpBits(o.b,i), rrBit=circuitOpBits(o.result,i);
+    const rn='ALU.result['+i+']', cn=i===15?'ALU.carry[16]':('ALU.carry['+(i+1)+']');
+    bctx.fillStyle=selected?'#153b52':'#0a1625';
+    bctx.strokeStyle=selected?'#37e7ff':'#1d5678'; bctx.lineWidth=selected?2:1;
+    rr(bctx,sx,y-9,138,18,3); bctx.fill(); bctx.stroke();
+    bctx.fillStyle=rrBit?'#ffbe55':'#59ff9d'; bctx.font='bold 10px ui-monospace,monospace'; bctx.fillText(String(rrBit),sx+6,y+4);
+    bctx.fillStyle='#6d91a8'; bctx.font='8px ui-monospace,monospace';
+    bctx.fillText('b'+i,sx+20,y+4); bctx.fillText('A'+ra+' B'+rb,sx+44,y+4);
+    const cv=netVal(cn), cp=circuitPulse(cn,pulses);
+    bctx.fillStyle=cp>0?'#fff2b0':(cv?'#ffbe55':'#255a78');
+    bctx.beginPath(); bctx.arc(sx+104,y,3.3,0,Math.PI*2); bctx.fill();
+    bctx.fillStyle='#6d91a8'; bctx.fillText('c'+(i+1),sx+112,y+4);
+    circuitHitboxes.push({kind:'bit',x:sx,y:y-9,w:138,h:18,title:'ALU slice b'+i,bit:i,net:rn,
+      text:rn+'='+rrBit+'  '+cn+'='+cv});
+    circuitHitboxes.push({kind:'net',x:sx+98,y:y-6,w:38,h:12,title:'Carry c'+(i+1),net:cn,text:cn+' = '+cv});
+  }
+  const fy=y0+16*row+14;
+  bctx.fillStyle='#37e7ff'; bctx.font='bold 9px ui-monospace,monospace'; bctx.fillText('FLAG LEDs',sx,fy);
+  const flags=[['ZF','ALU.ZF','zf'],['CF','ALU.CF','cf'],['SF','ALU.SF','sf'],['OF','ALU.OF','of']];
+  flags.forEach((f,k)=>{
+    const x=sx+(k%2)*94, y=fy+13+Math.floor(k/2)*30, v=!!o[f[2]], fp=circuitPulse(f[1],pulses);
+    bctx.fillStyle='#0a1625'; bctx.strokeStyle=fp>0?'#ffbe55':(v?'#37e7ff':'#1d5678'); bctx.lineWidth=fp>0?2:1;
+    rr(bctx,x,y,86,25,3); bctx.fill(); bctx.stroke();
+    bctx.fillStyle=v?'#ffbe55':'#59ff9d'; bctx.beginPath(); bctx.arc(x+10,y+12,4,0,Math.PI*2); bctx.fill();
+    bctx.fillStyle='#a8d9ee'; bctx.font='9px ui-monospace,monospace';
+    bctx.fillText(f[0]+' '+Number(v),x+20,y+16);
+    circuitHitboxes.push({kind:'net',x:x,y:y,w:86,h:25,title:'Flag '+f[0],net:f[1],text:f[0]+'='+Number(v)+'  net '+f[1]+'='+netVal(f[1])});
+  });
+  bctx.fillStyle='#6d91a8'; bctx.font='9px ui-monospace,monospace';
+  bctx.fillText('CLICK GATES/BITS/FLAGS TO PROBE · BIT INPUT SELECTS SLICE · AMBER DOTS = RECENT NET EDGES',18,625);
+}
+function circuitCpuPathFor(op,control,source){
+  const name=OP_NAMES[op]||('??'+hx(op,2));
+  const text=(name+' '+control+' '+source).toLowerCase();
+  let path=['fetch','decode','ctrl'];
+  if(/\bint\b|bios|syscall|0x60/.test(text)) path.push('bios','stack','irq','write');
+  else if(/iret/.test(text)) path.push('irq','stack','bios','write');
+  else if(/call|ret|push|pop/.test(text)) path.push('regs','stack','bus','write');
+  else if(/mov ld|mov st|mov ldr|mov str|lea|lodsb|stosb|movsb|memory|bus/.test(text)) path.push('regs','bus','ram','write');
+  else path.push('regs','alu','flags','write');
+  return path;
+}
+function circuitUpdateCpuPath(now){
+  if(!cpu) return;
+  if(cpu.lastOpAt!==lastCircuitOpAt && now-circuitCpuTime>220){
+    lastCircuitOpAt=cpu.lastOpAt;
+    circuitCpuTime=now;
+    circuitCpuPath=circuitCpuPathFor(cpu.lastOp,cpu.lastControl,diagSourceFor(cpu.lastOpAt));
+  }
+  if(!circuitCpuPath.length){
+    circuitCpuTime=now;
+    circuitCpuPath=circuitCpuPathFor(cpu.lastOp,cpu.lastControl,diagSourceFor(cpu.lastOpAt));
+  }
+}
+function drawCpuCircuit(pulses,now){
+  circuitUpdateCpuPath(now);
+  const c=cpu||{ip:0,lastOp:0,lastOpAt:0,sp:0,flags:0,halted:false,callStack:[],intStack:[],lastControl:'-'};
+  const reg=i=>c.readReg?c.readReg(i):0;
+  const flag=b=>c.getFlag?c.getFlag(b):0;
+  const hit=(metric.cacheHits+metric.cacheMisses)?(100*metric.cacheHits/(metric.cacheHits+metric.cacheMisses)):0;
+  const o=lastAluOp;
+  const blocks=[
+    {id:'fetch',title:'IP / FETCH',x:24,y:70,w:162,h:76,net:'CPU.halted',detail:'IP '+hx(c.ip,4)+'  OP '+hx(c.lastOp,2)},
+    {id:'decode',title:'DECODE',x:214,y:70,w:162,h:76,net:'CLK',detail:(OP_NAMES[c.lastOp]||('??'+hx(c.lastOp,2)))+' @ '+hx(c.lastOpAt,4)},
+    {id:'regs',title:'REGISTER FILE',x:404,y:70,w:162,h:76,net:'ALU.A[0]',detail:'AX '+hx(reg(0),4)+'  BX '+hx(reg(1),4)},
+    {id:'alu',title:'GATE ALU',x:594,y:70,w:162,h:76,net:'ALU.result[0]',detail:o?(o.op+' Y '+hx(o.result,o.width===8?2:4)):'IDLE'},
+    {id:'bus',title:'SYSTEM BUS',x:24,y:210,w:162,h:76,net:'BUS.busy',detail:'R '+metric.memReads+'  W '+metric.memWrites+'  '+busWidth+'b'},
+    {id:'flags',title:'FLAGS',x:214,y:210,w:162,h:76,net:'ALU.ZF',detail:'Z'+flag(ZF_BIT)+' C'+flag(CF_BIT)+' S'+flag(SF_BIT)+' O'+flag(OF_BIT)},
+    {id:'stack',title:'STACK',x:404,y:210,w:162,h:76,net:'CPU.halted',detail:'SP '+hx(c.sp,4)+'  C'+c.callStack.length+' I'+c.intStack.length},
+    {id:'write',title:'WRITE BACK',x:594,y:210,w:162,h:76,net:'BUS.wr',detail:String(c.lastControl||'-').slice(0,24)},
+    {id:'bios',title:'BIOS / IVT',x:24,y:350,w:162,h:76,net:'IRQ.any',detail:'vectors + syscalls'},
+    {id:'irq',title:'PIC / IRQ',x:214,y:350,w:162,h:76,net:'IRQ.keyboard',detail:'T'+netVal('IRQ.timer')+' K'+netVal('IRQ.keyboard')+'  IRQ '+metric.irqs},
+    {id:'ram',title:'RAM / CACHE',x:404,y:350,w:162,h:76,net:'CACHE.hit',detail:'HIT '+hit.toFixed(1)+'%  MEM '+hx(0xffff,4)},
+    {id:'ctrl',title:'MICROCODE',x:594,y:350,w:162,h:76,net:'CPU.halted',detail:'CYC '+metric.cycles+'  HALT '+(c.halted?1:0)}
+  ];
+  const byId={}; for(const b of blocks) byId[b.id]=b;
+  const path=circuitCpuPath.filter(id=>byId[id]);
+  const elapsed=Math.max(0,now-circuitCpuTime);
+  const prog=Math.min(Math.max(0,path.length-1),elapsed/115);
+  const activeIdx=Math.floor(prog);
+  const center=b=>[b.x+b.w/2,b.y+b.h/2];
+
+  bctx.fillStyle='#37e7ff'; bctx.font='bold 13px ui-monospace,monospace';
+  bctx.fillText('CIRCUIT // CPU DATAPATH  ['+BOOT_CHAIN_VERSION+']',18,24);
+  bctx.fillStyle='#a8d9ee'; bctx.font='10px ui-monospace,monospace';
+  bctx.fillText('SAMPLED OP '+hx(c.lastOp,2)+' '+(OP_NAMES[c.lastOp]||'?')+' @ '+hx(c.lastOpAt,4)+
+    '   CLOCK '+cyclesPerSec+' CLK/s (unchanged)',18,43);
+
+  for(let i=0;i<path.length-1;i++){
+    const a=byId[path[i]], b=byId[path[i+1]]; if(!a||!b) continue;
+    const p1=center(a), p2=center(b);
+    bctx.save();
+    bctx.strokeStyle=i<activeIdx?'#ffbe55':'#255a78';
+    bctx.globalAlpha=i<activeIdx?0.9:0.32;
+    bctx.lineWidth=i<activeIdx?2:1;
+    bctx.beginPath(); bctx.moveTo(p1[0],p1[1]); bctx.lineTo(p2[0],p2[1]); bctx.stroke();
+    bctx.restore();
+  }
+  if(path.length>1){
+    const i=Math.min(path.length-2,activeIdx);
+    const a=center(byId[path[i]]), b=center(byId[path[i+1]]);
+    const t=Math.max(0,Math.min(1,prog-i));
+    const px=a[0]+(b[0]-a[0])*t, py=a[1]+(b[1]-a[1])*t;
+    bctx.save(); bctx.fillStyle='#fff2b0'; bctx.shadowColor='#ffbe55'; bctx.shadowBlur=14;
+    bctx.beginPath(); bctx.arc(px,py,4.5,0,Math.PI*2); bctx.fill(); bctx.restore();
+  }
+  for(const blk of blocks){
+    const p=circuitPulse(blk.net,pulses), active=blk.id===path[activeIdx];
+    bctx.fillStyle='#0a1625';
+    bctx.strokeStyle=p>0?'#ffbe55':(active?'#37e7ff':'#1d5678');
+    bctx.lineWidth=(active||p>0)?2:1;
+    rr(bctx,blk.x,blk.y,blk.w,blk.h,5); bctx.fill(); bctx.stroke();
+    bctx.fillStyle=p>0?'#ffbe55':'#37e7ff'; bctx.font='bold 11px ui-monospace,monospace';
+    bctx.fillText(blk.title,blk.x+9,blk.y+19);
+    bctx.fillStyle=active?'#ffd27a':'#a8d9ee'; bctx.font='9px ui-monospace,monospace';
+    bctx.fillText(blk.detail,blk.x+9,blk.y+39);
+    bctx.fillStyle='#6d91a8'; bctx.font='8px ui-monospace,monospace';
+    bctx.fillText(blk.net+'='+netVal(blk.net),blk.x+9,blk.y+57);
+    circuitHitboxes.push({kind:'block',x:blk.x,y:blk.y,w:blk.w,h:blk.h,title:blk.title,net:blk.net,
+      text:blk.detail+'<br>'+blk.net+'='+netVal(blk.net)});
+  }
+  const src=cpu?diagSourceFor(cpu.lastOpAt):'';
+  bctx.fillStyle='#0a1625'; bctx.strokeStyle='#1d5678'; bctx.lineWidth=1;
+  rr(bctx,18,455,744,150,5); bctx.fill(); bctx.stroke();
+  bctx.fillStyle='#37e7ff'; bctx.font='bold 10px ui-monospace,monospace';
+  bctx.fillText('SAMPLED PATH',28,477);
+  bctx.fillStyle='#ffd27a'; bctx.font='10px ui-monospace,monospace';
+  bctx.fillText(path.join(' -> ').slice(0,118),28,497);
+  bctx.fillStyle='#a8d9ee'; bctx.fillText('SOURCE: '+(src||'(none)').slice(0,116),28,520);
+  bctx.fillStyle='#6d91a8'; bctx.font='9px ui-monospace,monospace';
+  bctx.fillText('Last control: '+String(c.lastControl||'-').slice(0,110),28,545);
+  bctx.fillText('Amber token samples one instruction every ~220ms; 20k CLK/s is not slowed. STEP INST advances while paused.',28,568);
+  bctx.fillText('CLICK A BLOCK TO PROBE ITS REPRESENTATIVE NET',28,592);
+}
+function drawCRT(){
+  const CW=cctx.canvas.width, CH=cctx.canvas.height;
+  cctx.fillStyle='#020604'; cctx.fillRect(0,0,CW,CH);
+  if(screen.mode==='gfx'){
+    const sx=CW/320, sy=CH/200;
+    const palette=['#020604','#59ff9d','#37e7ff','#ffbe55'];
+    for(let y=0;y<200;y++) for(let x=0;x<320;x++){
+      const c=screen.pixels[y*320+x]; if(!c) continue;
+      cctx.fillStyle=palette[c&3];
+      cctx.fillRect(Math.floor(x*sx),Math.floor(y*sy),Math.ceil(sx),Math.ceil(sy));
+    }
+  } else {
+    const cw=CW/80, chh=CH/25;
+    cctx.font='21px ui-monospace,monospace'; cctx.textBaseline='top';
+    const palette=['#59ff9d','#37e7ff','#ffbe55','#ff5c7a','#b98cff','#59ff9d','#37e7ff','#59ff9d'];
+    for(let y=0;y<25;y++) for(let x=0;x<80;x++){
+      const cell=screen.text[y*80+x]; if(!cell || cell.ch===32) continue;
+      cctx.fillStyle=palette[cell.color&7];
+      cctx.fillText(String.fromCharCode(cell.ch),Math.floor(x*cw),Math.floor(y*chh));
+    }
+    cctx.fillStyle='#59ff9d';
+    cctx.fillRect(Math.floor(screen.cursorX*cw),Math.floor(screen.cursorY*chh+chh-6),Math.ceil(cw),Math.max(3,Math.floor(chh/5)));
+  }
+  cctx.fillStyle='rgba(0,0,0,.20)';
+  for(let y=0;y<CH;y+=5) cctx.fillRect(0,y,CW,1);
+  cctx.strokeStyle='#123d2a'; cctx.lineWidth=2; cctx.strokeRect(1,1,CW-2,CH-2);
+  if(cpu && cpu.halted && !splash.active){
+    const bw=Math.min(CW-80,840), bh=316, bx=(CW-bw)/2, by=(CH-bh)/2;
+    cctx.fillStyle='rgba(20,2,8,.90)'; cctx.fillRect(bx,by,bw,bh);
+    cctx.strokeStyle='#ff5c7a'; cctx.lineWidth=2; cctx.strokeRect(bx,by,bw,bh);
+    cctx.textAlign='center'; cctx.textBaseline='middle';
+    cctx.fillStyle='#ff5c7a'; cctx.font='bold 42px ui-monospace,monospace'; cctx.fillText('CPU HALTED  ['+BOOT_CHAIN_VERSION+']',CW/2,by+38);
+    cctx.fillStyle='#d8f3ff'; cctx.font='20px ui-monospace,monospace';
+    cctx.fillText('Last IP: 0x'+hx(cpu.lastOpAt||0,4)+'   Opcode: 0x'+hx(cpu.lastOp||0,2),CW/2,by+84);
+    cctx.fillStyle='#ffbe55'; cctx.font='17px ui-monospace,monospace';
+    cctx.fillText(cpu.haltReason||'STOPPED',CW/2,by+124);
+    cctx.fillStyle='#37e7ff'; cctx.font='18px ui-monospace,monospace';
+    cctx.fillText('Last transfer: '+(cpu.lastControl||'unknown'),CW/2,by+164);
+    cctx.fillStyle='#b98cff'; cctx.font='15px ui-monospace,monospace';
+    cctx.fillText('BOOT TRACE: '+(bootLog.slice(-2).join(' | ')||'none'),CW/2,by+204);
+    cctx.fillStyle='#59ff9d'; cctx.font='18px ui-monospace,monospace';
+    cctx.fillText('USE BOOT SHELL OS OR MINIMAL BOOT',CW/2,by+262);
+    cctx.textAlign='left'; cctx.textBaseline='top';
+  }
+  if(splash.active) drawSplash(CW,CH);
+}
+function drawSplash(CW,CH){
+  const now=performance.now();
+  const p=Math.max(0,Math.min(1,(now-splash.start)/splash.duration));
+  cctx.fillStyle='rgba(1,7,5,.92)'; cctx.fillRect(0,0,CW,CH);
+  cctx.strokeStyle='rgba(55,231,255,.12)'; cctx.lineWidth=1;
+  for(let x=0;x<CW;x+=48){ cctx.beginPath(); cctx.moveTo(x,0); cctx.lineTo(x,CH); cctx.stroke(); }
+  for(let y=0;y<CH;y+=48){ cctx.beginPath(); cctx.moveTo(0,y); cctx.lineTo(CW,y); cctx.stroke(); }
+  const bw=Math.min(CW-80,820), bh=430, bx=(CW-bw)/2, by=(CH-bh)/2;
+  cctx.fillStyle='rgba(5,20,18,.96)'; cctx.strokeStyle='#37e7ff'; cctx.lineWidth=2;
+  cctx.fillRect(bx,by,bw,bh); cctx.strokeRect(bx,by,bw,bh);
+  cctx.textAlign='center'; cctx.textBaseline='middle';
+  cctx.fillStyle='#37e7ff'; cctx.font='bold 54px ui-monospace,monospace';
+  cctx.fillText('PC-16',CW/2,by+76);
+  cctx.fillStyle='#59ff9d'; cctx.font='22px ui-monospace,monospace';
+  cctx.fillText('GATE-LEVEL TEACHING COMPUTER',CW/2,by+120);
+  cctx.textAlign='left'; cctx.font='20px ui-monospace,monospace';
+  const lines=[
+    'RAM CHECK ........ 64K OK',
+    'BIOS ROM ......... OK',
+    'CACHE ............ 4K OK',
+    'BOOT DRIVE 0 ..... MINIMAL OS',
+    'JUMP ............. 0x7C00'
+  ];
+  lines.forEach((s,i)=>{ cctx.fillStyle=i<Math.floor(p*5)?'#59ff9d':'#6d91a8'; cctx.fillText(s,bx+70,by+180+i*34); });
+  const pw=bw-140, px=bx+70, py=by+380;
+  cctx.fillStyle='#0a1625'; cctx.fillRect(px,py,pw,26);
+  cctx.fillStyle='#37e7ff'; cctx.fillRect(px+2,py+2,Math.floor((pw-4)*p),22);
+  cctx.strokeStyle='#2c7ea0'; cctx.strokeRect(px,py,pw,26);
+  cctx.textAlign='center'; cctx.fillStyle='#d8f3ff'; cctx.font='18px ui-monospace,monospace';
+  cctx.fillText(p>=1?'BOOTING...':'INITIALIZING...',CW/2,by+bh-28);
+  cctx.textAlign='left';
+}
+function drawMiniGraph(ctx,title,arr,color,max){
+  const w=ctx.canvas.width,h=ctx.canvas.height;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle='#050a12'; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#1a3348'; ctx.strokeRect(.5,.5,w-1,h-1);
+  ctx.fillStyle='#6d91a8'; ctx.font='9px ui-monospace,monospace'; ctx.fillText(title,6,12);
+  ctx.strokeStyle='#12263b'; ctx.beginPath();
+  for(const gy of [h-16,h-44,h-72]){ ctx.moveTo(4,gy); ctx.lineTo(w-4,gy); }
+  ctx.stroke();
+  if(arr.length<2) return;
+  const m=Math.max(1,max||Math.max(...arr));
+  ctx.strokeStyle=color; ctx.beginPath();
+  arr.forEach((v,i)=>{ const x=i*(w-8)/(arr.length-1)+4, y=h-18-(v/m)*(h-30); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.stroke();
+}
+function drawGraphs(){
+  const cpi=metric.instructions?metric.cycles/metric.instructions:0;
+  const hit=metric.cacheHits+metric.cacheMisses?metric.cacheHits/(metric.cacheHits+metric.cacheMisses):0;
+  const bus=metric.memReads+metric.memWrites?metric.busCycles/(metric.memReads+metric.memWrites):0;
+
+  // 1) CPI history (stable chart)
+  drawMiniGraph(gctx,'CPI',graphHist.cpi,'#37e7ff',3);
+  gctx.fillStyle='#8fb6c9'; gctx.font='9px ui-monospace,monospace';
+  gctx.fillText('now '+cpi.toFixed(3),220,12);
+
+  // 2) Selected signal probe (stable chart)
+  const n=netByName.get(selectedNet);
+  const probeLabel=document.getElementById('probeLabel');
+  wctx.clearRect(0,0,waveCanvas.width,waveCanvas.height);
+  wctx.fillStyle='#050a12'; wctx.fillRect(0,0,waveCanvas.width,waveCanvas.height);
+  wctx.strokeStyle='#1a3348'; wctx.strokeRect(.5,.5,waveCanvas.width-1,waveCanvas.height-1);
+  if(n && n.history && n.history.length>1){
+    const start=Math.max(0,n.history.length-80), hist=n.history.slice(start);
+    if(probeLabel) probeLabel.textContent=selectedNet+' = '+n.value;
+    wctx.fillStyle='#6d91a8'; wctx.font='9px ui-monospace,monospace';
+    wctx.fillText(selectedNet+' = '+n.value,8,14);
+    wctx.strokeStyle='#3a5263'; wctx.beginPath(); wctx.moveTo(8,74); wctx.lineTo(waveCanvas.width-8,74); wctx.moveTo(8,42); wctx.lineTo(waveCanvas.width-8,42); wctx.stroke();
+    wctx.fillStyle='#496173'; wctx.fillText('1',2,45); wctx.fillText('0',2,77);
+    wctx.strokeStyle='#59ff9d'; wctx.lineWidth=2; wctx.beginPath();
+    hist.forEach((p,i)=>{ const x=8+i*(waveCanvas.width-16)/Math.max(1,hist.length-1); const y=p.v?42:74; if(i===0) wctx.moveTo(x,y); else wctx.lineTo(x,y); });
+    wctx.stroke(); wctx.lineWidth=1;
+  } else {
+    if(probeLabel) probeLabel.textContent='click a gate/block to probe';
+    wctx.fillStyle='#6d91a8'; wctx.font='10px ui-monospace,monospace';
+    wctx.fillText('No probe signal yet.',10,38);
+    wctx.fillStyle='#496173'; wctx.font='9px ui-monospace,monospace';
+    wctx.fillText('Click a gate in GATES view,',10,58);
+    wctx.fillText('or a block in BOARD view.',10,72);
+    wctx.fillText('Current: '+(selectedNet||'none'),10,92);
+  }
+
+  // 3) Memory heatmap (stable chart)
+  const hw=heatCanvas.width, hh=heatCanvas.height;
+  hctx.clearRect(0,0,hw,hh); hctx.fillStyle='#050a12'; hctx.fillRect(0,0,hw,hh);
+  hctx.strokeStyle='#1a3348'; hctx.strokeRect(.5,.5,hw-1,hh-1);
+  const maxHeat=Math.max(1,...heatMap);
+  for(let i=0;i<64;i++){
+    const x=(i%8)*38+8, y=Math.floor(i/8)*11+24, v=heatMap[i]/maxHeat;
+    hctx.fillStyle='rgba(55,231,255,'+(0.08+v*0.9)+')';
+    hctx.fillRect(x,y,34,8);
+  }
+  hctx.fillStyle='#6d91a8'; hctx.font='9px ui-monospace,monospace';
+  hctx.fillText('RAM activity by 1KB bucket (brighter = more access)',8,14);
+  hctx.fillStyle='#496173';
+  hctx.fillText('cache hit '+(hit*100).toFixed(1)+'%   bus '+bus.toFixed(2),8,hh-6);
+}
+/* ============================================================
+   PANELS, CONTROLS, BOOTSTRAP
+   ============================================================ */
+const OP_NAMES={
+  0x00:'NOP',0x01:'HLT',0x02:'MOV ri',0x03:'MOV rr',0x04:'MOV ld',0x05:'MOV st',0x06:'MOV ldr',0x07:'MOV str',0x08:'LEA',
+  0x10:'ADD ri',0x11:'ADD rr',0x12:'ADC rr',0x13:'SUB ri',0x14:'SUB rr',0x15:'SBB rr',0x16:'CMP ri',0x17:'CMP rr',
+  0x18:'INC',0x19:'DEC',0x1A:'AND ri',0x1B:'AND rr',0x1C:'OR ri',0x1D:'OR rr',0x1E:'XOR ri',0x1F:'XOR rr',
+  0x20:'NOT',0x21:'NEG',0x22:'TEST rr',0x23:'SHL',0x24:'SHR',0x30:'JMP',0x31:'JE',0x32:'JNE',0x33:'JG',0x34:'JL',0x35:'JC',0x36:'JNC',0x37:'JO',0x38:'JNO',0x39:'LOOP',
+  0x40:'CALL',0x41:'RET',0x42:'PUSH',0x43:'POP',0x44:'PUSHF',0x45:'POPF',0x50:'IN',0x51:'OUT',0x60:'INT',0x61:'IRET',0x62:'STI',0x63:'CLI',
+  0x70:'LODSB',0x71:'STOSB',0x72:'MOVSB'
+};
+function hx(v,n){ return (v>>>0).toString(16).toUpperCase().padStart(n||2,'0'); }
+function disasmAround(){
+  const out=[];
+  for(let i=0;i<9;i++){
+    const a=(cpu.ip+i*4)&0xffff;
+    const op=readByte(a), name=OP_NAMES[op]||('??'+hx(op));
+    const bytes=[readByte(a),readByte(a+1),readByte(a+2),readByte(a+3)].map(x=>hx(x)).join(' ');
+    out.push((i===0?'* ':'  ')+hx(a,4)+'  '+bytes+'  '+name);
+  }
+  return out.join('\n');
+}
+function updatePanels(){
+  const r=cpu.regs, f=cpu.flags;
+  document.getElementById('regsEl').textContent=
+    'AX '+hx(r.AX,4)+'  BX '+hx(r.BX,4)+'  CX '+hx(r.CX,4)+'  DX '+hx(r.DX,4)+'\n'+
+    'SI '+hx(r.SI,4)+'  DI '+hx(r.DI,4)+'  BP '+hx(r.BP,4)+'  SP '+hx(r.SP,4)+'\n'+
+    'IP '+hx(cpu.ip,4)+'  CS '+hx(cpu.cs,4)+'  FLAGS '+hx(f,4)+'\n'+
+    'ZF '+cpu.getFlag(ZF_BIT)+' CF '+cpu.getFlag(CF_BIT)+' SF '+cpu.getFlag(SF_BIT)+' OF '+cpu.getFlag(OF_BIT)+' IF '+cpu.getFlag(IF_BIT)+'\n'+
+    'HALT '+(cpu.halted?1:0)+'  SLEEP '+cpu.sleepTicks+'  PENDING '+(cpu.pendingHandler===null?'-':hx(cpu.pendingHandler))+'\n'+
+    'CTRL '+(cpu.lastControl||'-')+'  REASON '+(cpu.haltReason||'-')+'\n'+
+    'PIT '+pit.ticks+' / div '+pit.divider+'  PIC mask '+hx(pic.mask,2)+'\n'+
+    'KEYBUF '+keyboard.buffer.length+'  IRQs '+metric.irqs;
+  document.getElementById('disasmEl').textContent=disasmAround()+'\n\n--- TRACE ---\n'+traceLog.slice(-14).join('\n');
+  const n=netByName.get(selectedNet);
+  document.getElementById('probeEl').textContent=
+    'PROBE '+selectedNet+' = '+(n?n.value:'?')+'\n'+
+    'last edges: '+(n?n.history.slice(-6).map(p=>hx(p.t,4)+':'+p.v).join(' '):'-')+'\n'+
+    'gate events '+gateEvents+'  queued '+gateQueue.length+'\n'+
+    'ports: PIT40 '+hx(inPort(0x40))+' PIC21 '+hx(inPort(0x21))+'\n'+
+    'breakpoints: '+([...breakpoints].map(x=>hx(x,4)).join(' ')||'none')+'\n'+
+    'GATE LOG (when enabled):\n'+gateLog.slice(-10).map(g=>hx(g.t,5)+' '+g.net+' '+g.from+'->'+g.to).join('\n');
+  document.getElementById('gateLogEl').textContent=gateLog.slice(-32).map(g=>hx(g.t,5)+' '+g.net+' '+g.from+'->'+g.to).join('\n');
+  const hitRate=(metric.cacheHits+metric.cacheMisses)?(100*metric.cacheHits/(metric.cacheHits+metric.cacheMisses)):0;
+  const cpi=metric.instructions?metric.cycles/metric.instructions:0;
+  document.getElementById('metrics').innerHTML=
+    '<span>CYC <b>'+metric.cycles+'</b></span><span>INST <b>'+metric.instructions+'</b></span>'+
+    '<span>CPI <b>'+cpi.toFixed(3)+'</b></span><span>CACHE <b>'+hitRate.toFixed(1)+'%</b></span>'+
+    '<span>HIT/MISS <b>'+metric.cacheHits+'/'+metric.cacheMisses+'</b></span>'+
+    '<span>GATE.EVAL <b>'+metric.gateEvals+'</b></span><span>IRQ <b>'+metric.irqs+'</b></span>'+
+    '<span>MEM R/W <b>'+metric.memReads+'/'+metric.memWrites+'</b></span>'+
+    '<span>CLK/s <b>'+cyclesPerSec+'</b></span><span>BUS <b>'+busWidth+'-bit</b></span>';
+  document.getElementById('runState').textContent=running?'RUNNING':(cpu.halted?'HALTED':'STOPPED');
+}
+function renderDiskHex(){
+  const drive=parseInt(document.getElementById('hexDrive').value,10);
+  let lba=parseInt(document.getElementById('sectorNum').value,10)||0;
+  if(lba<0) lba=0; if(lba>=disks[drive].sectors) lba=disks[drive].sectors-1;
+  const sec=sectorBytes(drive,lba), lines=[];
+  lines.push('ADDR    00 01 02 03 04 05 06 07  08 09 0A 0B 0C 0D 0E 0F  ASCII');
+  lines.push('------  '+'-'.repeat(47)+'  -----');
+  for(let row=0;row<32;row++){
+    let s=hx(lba*SECTOR+row*16,6)+'  ';
+    for(let c=0;c<16;c++) s+=hx(sec[row*16+c])+(c===7?'  ':' ');
+    s+=' ';
+    for(let c=0;c<16;c++){ const v=sec[row*16+c]; s+=(v>=32&&v<127)?String.fromCharCode(v):'.'; }
+    lines.push(s);
+  }
+  document.getElementById('diskHex').value=lines.join('\n');
+  document.getElementById('diskInfo').textContent=disks[drive].name+' · '+disks[drive].sectors+' sectors · '+layoutLine(drive,lba);
+}
+function renderAll(){
+  if(viewMode==='board') drawBoard();
+  else if(viewMode==='gates') drawGateView();
+  else if(viewMode==='cells') drawCellView();
+  else drawCircuitView();
+  drawCRT();
+  if(frameCount%3===0) drawGraphs();
+  if(frameCount%6===0){ updatePanels(); renderDiskHex(); }
+}
+function resetMachine(reinstall){
+  mem.fill(0); heatMap.fill(0);
+  cache.tag.fill(0); cache.valid.fill(0); cache.data.fill(0); cache.hits=0; cache.misses=0;
+  metric.cycles=0; metric.instructions=0; metric.branches=0; metric.irqs=0;
+  metric.cacheHits=0; metric.cacheMisses=0; metric.memReads=0; metric.memWrites=0; metric.gateEvals=0; metric.busCycles=0;
+  graphHist.cpi.length=0; graphHist.hit.length=0; graphHist.bus.length=0; graphHist.irq.length=0;
+  traceLog=[]; bootLog=[]; gateLog=[]; running=false; bootStage1VideoDone=false; syscallTraceCount=0; diagResetLogs();
+  screen.reset(); keyboard.buffer=[]; keyboard.irqSeen=0; keyboardLast=null; typedLine=''; sysReadLine=null;
+  lastAluOp=null; circuitCpuPath=[]; circuitCpuTime=0; lastCircuitOpAt=-1;
+  resetGateNetwork(); installIVT();
+  if(reinstall) installDemoOS();
+  pic.reset(); pit.reset();
+  cpu=new CPU();
+  diagPush('RESET',{reinstall:!!reinstall,resetVector:hx(cpu.ip,4),SP:hx(cpu.sp,4)});
+  ctrlNet.cpuHalt.set(0);
+  syncTypedInput(); updateKeyStatus();
+  updatePanels();
+}
+function setView(mode){
+  viewMode=mode;
+  document.getElementById('viewLabel').textContent=
+    mode==='board'?'BLOCK VIEW':(mode==='gates'?'GATE VIEW':(mode==='cells'?'BITCELL VIEW':('CIRCUIT / '+circuitMode.toUpperCase())));
+  for(const id of ['viewBoard','viewGates','viewCells','viewCircuit']) document.getElementById(id).classList.remove('active');
+  document.getElementById(mode==='board'?'viewBoard':(mode==='gates'?'viewGates':(mode==='cells'?'viewCells':'viewCircuit'))).classList.add('active');
+  const tools=document.getElementById('circuitTools'); if(tools) tools.style.display=mode==='circuit'?'inline':'none';
+  const aluBtn=document.getElementById('aluCircuitBtn'), cpuBtn=document.getElementById('cpuCircuitBtn');
+  if(aluBtn) aluBtn.classList.toggle('active',circuitMode==='alu');
+  if(cpuBtn) cpuBtn.classList.toggle('active',circuitMode==='cpu');
+}
+function setCircuitMode(mode){
+  circuitMode=mode==='cpu'?'cpu':'alu';
+  setView('circuit');
+  renderAll();
+}
+function showScreenError(title, detail){
+  splash.active=false; running=false;
+  if(cpu){ cpu.halted=true; cpu.haltReason=title; ctrlNet.cpuHalt.set(1); }
+  diagPush('SCREEN_ERROR',{title:title,detail:detail});
+  screen.reset(); screen.write(title+'\r\n'+detail); renderAll();
+  maybeDumpHalt();
+}
+function bootOriginError(res, lba){
+  const detail='ORG 0x'+hx(res.origin,4)+' cannot boot from LBA '+lba+'\r\nBoot sector code must be ORG 0x7C00.\r\nUse BOOT SHELL OS or WRITE KERNEL -> FLOPPY + BOOT';
+  showScreenError('CANNOT BOOT FROM SECTOR 0',detail);
+  document.getElementById('asmStatus').textContent='CANNOT BOOT: ORG 0x'+hx(res.origin,4)+' (need 0x7C00)';
+}
+function assembleCurrent(){
+  const res=assemble(document.getElementById('sourceEdit').value);
+  lastAsm=res;
+  document.getElementById('asmStatus').textContent='OK '+res.size+' bytes @ 0x'+hx(res.origin,4);
+  return res;
+}
+function writeCurrent(drive){
+  try{
+    const res=assembleCurrent();
+    const lba=parseInt(document.getElementById('sectorNum').value,10)||0;
+    if(lba===0 && res.origin!==0x7C00){ bootOriginError(res,lba); return; }
+    if(writeSector(drive,lba,res.bytes)){
+      const sec=sectorBytes(drive,lba);
+      const bootable=lba===0 && sec && sec[510]===0x55 && sec[511]===0xAA;
+      setDiskLayout(drive,lba,lba===0?(bootable?'CUSTOM / BOOTABLE':'CUSTOM / NOT BOOTABLE'):'CUSTOM');
+      traceLog.push('WROTE '+disks[drive].name+' sector '+lba+' ('+res.size+' bytes)');
+      document.getElementById('asmStatus').textContent='WROTE '+disks[drive].name+' LBA '+lba+' · '+layoutLabel(drive,lba);
+      renderDiskHex();
+    }
+  }catch(e){
+    document.getElementById('asmStatus').textContent='ASM ERROR: '+e.message;
+    showScreenError('ASM ERROR',e.message+'\r\nUSE MINIMAL BOOT TO RECOVER');
+  }
+}
+function focusKeyInput(){
+  try{
+    const key=document.getElementById('keyInput');
+    if(!key) return false;
+    key.focus();
+    const active=document.activeElement?document.activeElement.id:null;
+    diagPush('FOCUS',{target:'keyInput',active:active,ok:active==='keyInput'});
+    updateKeyStatus();
+    return active==='keyInput';
+  }catch(e){
+    diagPush('FOCUS_ERROR',{message:e.message});
+    return false;
+  }
+}
+function loadKernelDirect(kernelBytes){
+  if(!kernelBytes || kernelBytes.length===0) throw new Error('NO KERNEL BYTES');
+  if(kernelBytes[0]!==0x02) throw new Error('KERNEL ENTRY BYTE INVALID');
+  for(let i=0;i<kernelBytes.length;i++) memWriteDirect(0x8000+i,kernelBytes[i]);
+  cache.valid.fill(0);
+  screen.reset();
+  screen.write('PC-16 SHELL BOOT '+BOOT_CHAIN_VERSION+'\r\n');
+  if(cpu){
+    cpu.sp=0x7BFF;
+    cpu.flags=IF_BIT;
+    cpu.ip=0x8000;
+    cpu.halted=false;
+    cpu.haltReason='';
+    cpu.lastControl='DIRECT KERNEL -> 0x8000';
+    cpu.sleepTicks=0;
+    cpu.pendingHandler=null;
+    cpu.currentInt=null;
+  }
+  ctrlNet.cpuHalt.set(0);
+  running=true;
+  splash.active=true; splash.start=performance.now();
+  bootTrace('DIRECT KERNEL -> 0x8000 ('+kernelBytes.length+' bytes)');
+  diagPush('DIRECT_KERNEL',{origin:'8000',size:kernelBytes.length,first32:diagBytes(kernelBytes,32),entry:hx(kernelBytes[0],2)});
+  try{
+    const k=buildAsmDiagnostic().kernel, L=(k && k.labels)||{};
+    const banner=L.banner;
+    diagPush('KERNEL_AUDIT',{
+      labels:{banner:banner,motd:L.motd,prompt:L.prompt,printStr:L.printStr,readLine:L.readLine,lineBuf:L.lineBuf},
+      bannerBytes:banner===undefined?'n/a':diagBytes(Array.from({length:24},(_,i)=>readByte(banner+i)),24),
+      rows:diagScreenRows(0,4)
+    });
+  }catch(e){ diagPush('KERNEL_AUDIT_ERROR',{message:e.message}); }
+  focusKeyInput();
+}
+function bootShellOS(){
+  document.getElementById('asmStatus').textContent='SHELL BOOT '+BOOT_CHAIN_VERSION+' CLICKED';
+  diagPush('SHELL_CLICK',{version:BOOT_CHAIN_VERSION});
+  console.log('[SIM] BOOT SHELL OS clicked');
+  try{
+    const kernel=assemble(SRC_KERNEL);
+    installShellBytes(kernel.bytes,'BUILT-IN KERNEL');
+    resetMachine(false);
+    bootTrace('SHELL BOOT '+BOOT_CHAIN_VERSION+' CLICKED');
+    loadKernelDirect(kernel.bytes);
+    document.getElementById('asmStatus').textContent=(cpu && !cpu.halted)?'SHELL OS BOOTED '+BOOT_CHAIN_VERSION:'SHELL BOOT FAILED';
+  }catch(e){
+    showScreenError('SHELL INSTALL ERROR',e.message+'\r\nUSE MINIMAL BOOT TO RECOVER');
+    document.getElementById('asmStatus').textContent='SHELL INSTALL ERROR: '+e.message;
+  }
+}
+function bootBigOS(){
+  const MAX_BYTES = 1024;
+  document.getElementById('asmStatus').textContent='BIG OS BOOT '+BOOT_CHAIN_VERSION+' CLICKED';
+  diagPush('BIGOS_CLICK',{version:BOOT_CHAIN_VERSION,maxBytes:MAX_BYTES});
+  console.log('[SIM] BOOT BIG OS clicked');
+  try{
+    const kernel=assemble(SRC_BIGOS);
+    bigOsAsm=kernel;
+    if(kernel.origin!==0x8000) throw new Error('BIG OS must use ORG 0x8000, got 0x'+hx(kernel.origin,4));
+    if(kernel.bytes.length>MAX_BYTES) throw new Error('BIG OS TOO BIG: '+kernel.bytes.length+' bytes (max '+MAX_BYTES+')');
+    const sel=document.getElementById('sourceSel'); if(sel) sel.value='bigos';
+    const edit=document.getElementById('sourceEdit'); if(edit) edit.value=SRC_BIGOS;
+    lastAsm=kernel;
+    installShellBytes(kernel.bytes,'BIG OS 0.2');
+    resetMachine(false);
+    bootDrive(0);
+    if(cpu && !cpu.halted){ splash.active=true; splash.start=performance.now(); }
+    bigOsBootResult=(cpu && !cpu.halted)?'BOOTED':'FAILED';
+    bootTrace('BIG OS 0.2 '+bigOsBootResult+' via stage1 -> stage2 -> kernel ('+kernel.bytes.length+' bytes)');
+    diagPush('BIGOS_BOOT',{
+      version:BOOT_CHAIN_VERSION,
+      size:kernel.bytes.length,
+      maxBytes:MAX_BYTES,
+      origin:hx(kernel.origin,4),
+      result:bigOsBootResult,
+      labels:{banner:kernel.labels.banner,prompt:kernel.labels.prompt,lineBuf:kernel.labels.lineBuf}
+    });
+    document.getElementById('asmStatus').textContent=bigOsBootResult==='BOOTED'?('BIG OS BOOTED '+BOOT_CHAIN_VERSION+' · '+kernel.bytes.length+' B'):'BIG OS BOOT FAILED';
+  }catch(e){
+    bigOsBootResult='ERROR: '+e.message;
+    diagPush('BIGOS_ERROR',{message:e.message});
+    showScreenError('BIG OS ERROR',e.message+'\r\nUSE MINIMAL BOOT TO RECOVER');
+    document.getElementById('asmStatus').textContent='BIG OS ERROR: '+e.message;
+  }
+}
+function bootCurrentKernel(){
+  try{
+    const res=assembleCurrent();
+    if(res.origin!==0x8000) throw new Error('KERNEL must use ORG 0x8000, got 0x'+hx(res.origin,4));
+    installShellBytes(res.bytes,'EDITOR KERNEL');
+    resetMachine(false);
+    bootDrive(0);
+    if(cpu && !cpu.halted){ splash.active=true; splash.start=performance.now(); }
+    document.getElementById('asmStatus').textContent=(cpu && !cpu.halted)?'KERNEL WRITTEN + BOOTED':'KERNEL BOOT FAILED';
+  }catch(e){
+    showScreenError('KERNEL BOOT ERROR',e.message+'\r\nSELECT KERNEL SOURCE OR USE BOOT SHELL OS');
+    document.getElementById('asmStatus').textContent='KERNEL BOOT ERROR: '+e.message;
+  }
+}
+function bootDrive(drive){
+  selectedBootDrive=drive;
+  if(!cpu) return;
+  if(bootNow()){
+    bootStage1VideoDone=false; syscallTraceCount=0;
+    screen.reset(); screen.write('BOOT SECTOR OK\r\n');
+    bootTrace('BOOT drive '+drive+' -> 0x7C00');
+    diagPush('BOOT_DRIVE',{drive:drive,signature:hx(mem[0x7C00+510],2)+' '+hx(mem[0x7C00+511],2),first32:diagBytes(mem.slice(0x7C00,0x7C20),32),ip:'7C00'});
+    cpu.reset(); cpu.ip=0x7C00; cpu.halted=false; cpu.haltReason=''; cpu.lastControl='BOOT -> 0x7C00'; cpu.sleepTicks=0; cpu.pendingHandler=null;
+    ctrlNet.cpuHalt.set(0); splash.active=false; running=true;
+    focusKeyInput();
+  } else {
+    running=false; cpu.halted=true; cpu.haltReason='INVALID BOOT SIGNATURE'; ctrlNet.cpuHalt.set(1); splash.active=false;
+    diagPush('BOOT_FAILED',{drive:drive,reason:'INVALID BOOT SIGNATURE'});
+    screen.reset();
+    screen.write('BOOT FAILED\r\nNO VALID 55 AA SIGNATURE\r\nUSE MINIMAL BOOT OR WRITE A PROGRAM');
+    traceLog.push('BOOT FAILED: drive '+drive+' has no valid boot signature');
+    renderAll();
+  }
+}
+function bindEvents(){
+  document.getElementById('runBtn').onclick=()=>{ if(!cpu) return; if(cpu.halted){ bootDrive(selectedBootDrive); return; } running=true; ctrlNet.cpuHalt.set(0); focusKeyInput(); };
+  document.getElementById('pauseBtn').onclick=()=>{ running=false; };
+  document.getElementById('stepBtn').onclick=()=>{ if(!cpu) return; running=false; cpu.step(); drainGateQueue(4000); updatePanels(); renderAll(); };
+  document.getElementById('resetBtn').onclick=()=>{ resetMachine(false); };
+  document.getElementById('viewBoard').onclick=()=>setView('board');
+  document.getElementById('viewGates').onclick=()=>setView('gates');
+  document.getElementById('viewCells').onclick=()=>setView('cells');
+  document.getElementById('viewCircuit').onclick=()=>setView('circuit');
+  document.getElementById('aluCircuitBtn').onclick=()=>setCircuitMode('alu');
+  document.getElementById('cpuCircuitBtn').onclick=()=>setCircuitMode('cpu');
+  const cbit=document.getElementById('circuitBit');
+  cbit.oninput=cbit.onchange=()=>{ circuitClampBit(); renderAll(); };
+  const sr=document.getElementById('speedRange');
+  sr.oninput=()=>{ cyclesPerSec=parseInt(sr.value,10); document.getElementById('speedVal').textContent=cyclesPerSec; };
+  document.getElementById('busWidthSel').onchange=e=>{ busWidth=parseInt(e.target.value,10); traceLog.push('BUS WIDTH '+busWidth+'-bit'); };
+  document.getElementById('gateLogChk').onchange=e=>{ gateLogging=e.target.checked; };
+  document.getElementById('sourceSel').onchange=e=>{ document.getElementById('sourceEdit').value=SOURCES[e.target.value]; };
+  document.getElementById('asmBtn').onclick=()=>{ try{ assembleCurrent(); }catch(e){ document.getElementById('asmStatus').textContent='ASM ERROR: '+e.message; showScreenError('ASM ERROR',e.message+'\r\nUSE MINIMAL BOOT TO RECOVER'); } };
+  document.getElementById('asmBootBtn').onclick=()=>{
+    try{
+      const res=assembleCurrent();
+      if(res.origin!==0x7C00){ bootOriginError(res,0); return; }
+      if(res.bytes.length>SECTOR){ document.getElementById('asmStatus').textContent='TOO BIG: '+res.size+' bytes'; return; }
+      writeSector(0,0,res.bytes);
+      const sec=sectorBytes(0,0);
+      const bootable=sec && sec[510]===0x55 && sec[511]===0xAA;
+      setDiskLayout(0,0,bootable?'CUSTOM / BOOTABLE':'CUSTOM / NOT BOOTABLE');
+      bootDrive(0);
+      if(cpu && !cpu.halted){ splash.active=true; splash.start=performance.now(); }
+      document.getElementById('asmStatus').textContent=(bootable?'BOOTED ':'BOOT FAILED (NO 55 AA) ')+res.size+' bytes';
+      renderDiskHex();
+    }catch(e){
+      document.getElementById('asmStatus').textContent='ASM ERROR: '+e.message;
+      showScreenError('ASM ERROR',e.message+'\r\nUSE MINIMAL BOOT TO RECOVER');
+    }
+  };
+  document.getElementById('microBtn').onclick=()=>{
+    try{ resetMachine(false); installMicroOS(); bootDrive(0); if(cpu && !cpu.halted){ splash.active=true; splash.start=performance.now(); } }
+    catch(e){ showScreenError('MICRO OS ERROR',e.message+'\r\nPRESS RESET AND TRY AGAIN'); }
+  };
+  document.getElementById('bootShellBtn').onclick=()=>bootShellOS();
+  document.getElementById('bootBigOsBtn').onclick=()=>bootBigOS();
+  document.getElementById('kernelBootBtn').onclick=()=>bootCurrentKernel();
+  document.getElementById('restoreBtn').onclick=()=>bootShellOS();
+  document.getElementById('writeFloppyBtn').onclick=()=>writeCurrent(0);
+  document.getElementById('writeHddBtn').onclick=()=>writeCurrent(1);
+  document.getElementById('bootFloppyBtn').onclick=()=>bootDrive(0);
+  document.getElementById('bootHddBtn').onclick=()=>bootDrive(1);
+  document.getElementById('sectorNum').onchange=renderDiskHex;
+  document.getElementById('hexDrive').onchange=renderDiskHex;
+  const key=document.getElementById('keyInput');
+  key.addEventListener('focus',updateKeyStatus);
+  key.addEventListener('blur',updateKeyStatus);
+  key.addEventListener('keydown',e=>{
+    let c=0;
+    if(e.key.length===1) c=e.key.charCodeAt(0);
+    else if(e.key==='Enter') c=13;
+    else if(e.key==='Backspace') c=8;
+    else return;
+    e.preventDefault();
+    if(c===8) typedLine=typedLine.slice(0,-1);
+    else if(c===13) typedLine='';
+    else typedLine += String.fromCharCode(c);
+    syncTypedInput();
+    pushKey(c,e.key);
+  });
+  const bar=document.querySelector('.panel .bar');
+  const bp=document.createElement('input'); bp.placeholder='BP IP hex'; bp.size=8; bp.title='breakpoint address';
+  const bpa=document.createElement('button'); bpa.textContent='ADD BP';
+  const bpc=document.createElement('button'); bpc.textContent='CLR BP';
+  bpa.onclick=()=>{ try{ const v=parseValue(bp.value,{},{}); breakpoints.add(v&0xffff); }catch(e){} };
+  bpc.onclick=()=>{ breakpoints.clear(); };
+  bar.appendChild(bp); bar.appendChild(bpa); bar.appendChild(bpc);
+
+  boardCanvas.addEventListener('click',e=>{
+    const r=boardCanvas.getBoundingClientRect(), x=(e.clientX-r.left)*780/r.width, y=(e.clientY-r.top)*640/r.height;
+    if(viewMode==='board'){
+      const hit=blockHitboxes.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+      if(hit){ selectedBlock=hit.b; setView('gates'); }
+    } else if(viewMode==='gates'){
+      const hit=gateHitboxes.find(g=>x>=g.x&&x<=g.x+g.w&&y>=g.y&&y<=g.y+g.h);
+      if(hit){ selectedNet=hit.g.out.name; }
+    } else if(viewMode==='circuit'){
+      const hit=circuitHitAt(x,y);
+      if(hit){
+        if(hit.kind==='bit' && hit.bit!==undefined){
+          circuitBit=hit.bit;
+          const el=document.getElementById('circuitBit'); if(el) el.value=String(circuitBit);
+        }
+        if(hit.net) selectedNet=hit.net;
+        renderAll();
+      }
+    }
+  });
+  boardCanvas.addEventListener('mousemove',e=>{
+    const r=boardCanvas.getBoundingClientRect(), x=(e.clientX-r.left)*780/r.width, y=(e.clientY-r.top)*640/r.height;
+    let text='';
+    if(viewMode==='board'){
+      const hit=blockHitboxes.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+      if(hit) text='<b>'+hit.b.title+'</b><br>group: '+hit.b.group+'<br>click to expand gate view';
+    } else if(viewMode==='gates'){
+      const hit=gateHitboxes.find(g=>x>=g.x&&x<=g.x+g.w&&y>=g.y&&y<=g.y+g.h);
+      if(hit) text='<b>'+hit.g.type+'</b><br>'+hit.g.inputs.map(n=>n.name+'='+n.value).join('<br>')+'<br>out: '+hit.g.out.name+'='+hit.g.out.value;
+    } else if(viewMode==='circuit'){
+      const hit=circuitHitAt(x,y);
+      if(hit) text='<b>'+hit.title+'</b><br>'+hit.text+(hit.net?'<br>probe: '+hit.net:'');
+    }
+    if(text){ tooltip.style.display='block'; tooltip.style.left=(e.clientX+12)+'px'; tooltip.style.top=(e.clientY+12)+'px'; tooltip.innerHTML=text; }
+    else tooltip.style.display='none';
+  });
+  boardCanvas.addEventListener('mouseleave',()=>{ tooltip.style.display='none'; });
+}
+let lastTime=performance.now(), acc=0;
+function frame(now){
+  const dt=Math.min(100,now-lastTime); lastTime=now; frameCount++;
+  if(splash.active && now-splash.start>splash.duration) splash.active=false;
+  if(running){
+    acc += cyclesPerSec*dt/1000;
+    let n=Math.min(20000,Math.floor(acc)); acc-=n;
+    for(let i=0;i<n;i++){
+      cpu.step(); drainGateQueue(4000); metric.busCycles += busCyclesForStep();
+      if(cpu.halted){ running=false; maybeDumpHalt(); break; }
+    }
+    if(frameCount%20===0){
+      const cpi=metric.instructions?metric.cycles/metric.instructions:0;
+      const hit=(metric.cacheHits+metric.cacheMisses)?metric.cacheHits/(metric.cacheHits+metric.cacheMisses):0;
+      graphHist.cpi.push(cpi); graphHist.hit.push(hit); graphHist.bus.push(Math.min(1.5,metric.busCycles/Math.max(1,metric.memReads+metric.memWrites))); graphHist.irq.push(metric.irqs);
+      for(const a of Object.values(graphHist)) if(a.length>80) a.shift();
+    }
+  }
+  renderAll();
+  if(frameCount%10===0) updateKeyStatus();
+  requestAnimationFrame(frame);
+}
+function busCyclesForStep(){ ctrlNet.busRD.set(0); ctrlNet.busWR.set(0); return busWidth===8?2:1; }
+
+/* ---- console dump: paste dumpSimulatorDiagnostics() into DevTools ---- */
+function diagSourceFor(at){
+  const sets=[];
+  if(lastAsm && lastAsm.listing) sets.push(lastAsm);
+  if(!diagAsmCache) buildAsmDiagnostic();
+  if(diagAsmCache) for(const k of Object.keys(diagAsmCache)) sets.push(diagAsmCache[k]);
+  for(const r of sets){
+    if(!r || !r.listing) continue;
+    const hit=r.listing.find(x=>x.addr===at);
+    if(hit) return hit.source;
+  }
+  return '';
+}
+function buildAsmDiagnostic(){
+  const out={};
+  for(const name of Object.keys(SOURCES)){
+    try{ out[name]=assemble(SOURCES[name]); }
+    catch(e){ out[name]={error:e.message}; }
+  }
+  try{ out.editor=assemble(document.getElementById('sourceEdit').value); }
+  catch(e){ out.editor={error:e.message}; }
+  diagAsmCache=out;
+  return out;
+}
+function diagDetail(r){
+  if(r.kind==='STEP'){
+    const b=r.before||{}, a=r.after||{};
+    return 'BX '+b.BX+'->'+a.BX+' AX '+b.AX+'->'+a.AX+' ZF '+b.ZF+'->'+a.ZF+' next '+a.resultIP+(a.haltReason?' HALT:'+a.haltReason:'');
+  }
+  return Object.keys(r).filter(k=>k!=='seq'&&k!=='t'&&k!=='kind').map(k=>k+'='+JSON.stringify(r[k])).join(' ');
+}
+function dumpSimulatorDiagnostics(){
+  const asm=buildAsmDiagnostic();
+  const globals={
+    version:{value:BOOT_CHAIN_VERSION,type:typeof BOOT_CHAIN_VERSION},
+    mem:{type:Object.prototype.toString.call(mem),length:mem?mem.length:null},
+    cpu:{type:Object.prototype.toString.call(cpu),halted:cpu?cpu.halted:null,ip:cpu?hx(cpu.ip,4):null},
+    lastAsm:{type:Object.prototype.toString.call(lastAsm),origin:lastAsm?hx(lastAsm.origin,4):null,size:lastAsm?lastAsm.size:null},
+    SOURCES:{type:typeof SOURCES,keys:Object.keys(SOURCES)},
+    bigos:{patchLevel:'echo-bp-fit',maxBytes:1024,bytes:(asm.bigos && !asm.bigos.error)?asm.bigos.bytes.length:null,error:(asm.bigos && asm.bigos.error)?asm.bigos.error:null,bootResult:bigOsBootResult,rebootCount:rebootCount},
+    keyboard:{buffer:keyboard.buffer.slice().map(v=>hx(v,2)),last:keyboardLast,typedLine:typedLine,sysReadLine:sysReadLine?{dest:hx(sysReadLine.dest,4),len:sysReadLine.len}:null},
+    circuit:{viewMode:viewMode,circuitMode:circuitMode,bit:circuitBit,lastAluOp:lastAluOp,path:circuitCpuPath.slice(),signals:signalRecent(16)},
+    diag:{events:diagEvents.length,steps:diagStepCount,limit:DIAG_LIMIT,debug:SIM_DEBUG}
+  };
+  console.group('%cSIM DIAGNOSTIC DUMP '+BOOT_CHAIN_VERSION,'color:#59ff9d;font-weight:bold');
+  console.log('time',new Date().toISOString());
+  console.log('global types / datatypes',globals);
+  if(cpu){
+    console.table([{
+      IP:hx(cpu.ip,4),CS:hx(cpu.cs,4),SP:hx(cpu.sp,4),
+      AX:hx(cpu.readReg(0),4),BX:hx(cpu.readReg(1),4),CX:hx(cpu.readReg(2),4),DX:hx(cpu.readReg(3),4),
+      SI:hx(cpu.readReg(4),4),DI:hx(cpu.readReg(5),4),BP:hx(cpu.readReg(6),4),
+      ZF:cpu.getFlag(ZF_BIT),CF:cpu.getFlag(CF_BIT),SF:cpu.getFlag(SF_BIT),OF:cpu.getFlag(OF_BIT),IF:cpu.getFlag(IF_BIT),
+      halted:cpu.halted,lastOp:hx(cpu.lastOp,2),lastOpAt:hx(cpu.lastOpAt,4),
+      lastControl:cpu.lastControl,haltReason:cpu.haltReason
+    }]);
+    console.log('callStack',cpu.callStack.map(v=>hx(v,4)));
+    console.log('intStack',cpu.intStack.map(v=>hx(v,4)));
+  } else console.warn('cpu is not initialized');
+  console.group('Assembly listings');
+  for(const name of Object.keys(asm)){
+    const r=asm[name];
+    console.group(name+(r.origin!==undefined?' ORG '+hx(r.origin,4):' ERROR'));
+    if(r.error) console.error(r.error);
+    else{
+      console.log('bytes datatype',Object.prototype.toString.call(r.bytes),'length',r.bytes.length);
+      console.log('labels',r.labels);
+      console.table((r.listing||[]).map(x=>({addr:hx(x.addr,4),bytes:x.bytes,mnemonic:x.mnemonic,operands:x.operands,line:x.line,source:x.source})));
+    }
+    console.groupEnd();
+  }
+  console.groupEnd();
+  console.group('Diagnostic log (newest last, '+diagOrderedLog().length+' records)');
+  console.table(diagOrderedLog().map(r=>({
+    seq:r.seq,
+    kind:r.kind,
+    ip:r.execIP||r.ip||'',
+    op:r.op||'',
+    asm:r.mnemonic?(r.mnemonic+' '+r.operands).trim():'',
+    AX:(r.before&&r.before.AX)||'',
+    BX:(r.before&&r.before.BX)||'',
+    detail:diagDetail(r)
+  })));
+  console.groupEnd();
+  console.group('Boot / trace logs');
+  console.log('ALU flag samples',diagOrderedLog().filter(r=>r.kind==='ALU_FLAGS').slice(0,24));
+  console.log('bootLog',bootLog.slice());
+  console.log('traceLog',traceLog.slice(-240));
+  console.groupEnd();
+  console.group('Disk state');
+  console.log('diskLayout',diskLayout);
+  for(const d of [0,1]){
+    try{
+      const sec=sectorBytes(d,0);
+      console.log('drive '+d+' name='+(disks[d]?disks[d].name:'?')+' first32='+diagBytes(sec,32)+' sig='+diagBytes(sec&&sec.slice(510,512),2));
+    }catch(e){ console.log('drive '+d+' read error: '+e.message); }
+  }
+  console.groupEnd();
+  console.group('Keyboard state');
+  console.log('active',document.activeElement?document.activeElement.id:null,'running',running,'buffer',keyboard.buffer.slice().map(v=>hx(v,2)),'last',keyboardLast,'typedLine',typedLine,'sysReadLine',sysReadLine);
+  console.groupEnd();
+  console.group('Screen state');
+  console.log('rows',diagScreenRows(0,6));
+  console.log('cursor',[screen.cursorX,screen.cursorY]);
+  console.log('putChar audit',diagScreenAudit(60));
+  console.groupEnd();
+  console.groupEnd();
+  console.trace('dumpSimulatorDiagnostics() called from');
+  return {globals:globals,asm:asm,log:diagOrderedLog(),bootLog:bootLog.slice(),traceLog:traceLog.slice(-240),screen:{rows:diagScreenRows(0,6),cursor:[screen.cursorX,screen.cursorY],audit:diagScreenAudit(60)}};
+}
+function maybeDumpHalt(){
+  if(!cpu || !cpu.halted) return;
+  const key=hx(cpu.ip,4)+':'+hx(cpu.lastOp,2)+':'+(cpu.haltReason||'');
+  if(diagLastHaltKey===key) return;
+  diagLastHaltKey=key;
+  console.warn('[SIM] CPU HALT DETECTED - automatic diagnostic dump');
+  dumpSimulatorDiagnostics();
+}
+window.dumpSimulatorDiagnostics=dumpSimulatorDiagnostics;
+window.simDebugOn=()=>{ window.SIM_DEBUG=true; };
+window.simDebugOff=()=>{ window.SIM_DEBUG=false; };
+function init(){
+  ensureDisks();
+  buildGateNetwork();
+  document.getElementById('sourceEdit').value=SOURCES.tiny;
+  bindEvents();
+  resetMachine(false);
+  installMicroOS();
+  bootDrive(0);
+  splash.active=true; splash.start=performance.now();
+  bootTrace('INIT '+BOOT_CHAIN_VERSION);
+  document.getElementById('asmStatus').textContent='MINIMAL OS READY '+BOOT_CHAIN_VERSION;
+  renderDiskHex();
+  requestAnimationFrame(frame);
+}
+try{ init(); }
+catch(err){
+  document.getElementById('asmStatus').textContent='INIT ERROR: '+err.message;
+  traceLog.push('INIT ERROR: '+err.message);
+  splash.active=false;
+  try{ screen.reset(); screen.write('INIT ERROR: '+err.message); renderAll(); }catch(e){}
+}
+</script>
+</body>
+</html>
